@@ -8,6 +8,7 @@ import { settimanaDi, prescrizione, sedutaDef } from '../app/js/scheda.js';
 import { suggerimento, e1rm, fmtSerie } from '../app/js/progressione.js';
 import { autoregolazione, segnaliDel } from '../app/js/calcoli.js';
 import { generaReport, SEZIONI } from '../app/js/report.js';
+import { parseDietaTesto, dietaInTesto, leggiPiano, riepilogoDieta, giornoDieta } from '../app/js/dieta.js';
 
 const log = document.getElementById('log');
 let ok = 0, ko = 0;
@@ -213,5 +214,63 @@ verifica('niente "undefined" o "NaN"', !/undefined|NaN/.test(testo));
 verifica('circonferenze con variazione', testo.includes('vita 84,0 (−1,0)') && testo.includes('braccio 38,5 (0)'));
 verifica('segnali 3/4', testo.includes('SEGNALI DI AUTOREGOLAZIONE: 3/4'));
 log.insertAdjacentHTML('beforeend', `<pre>${testo.replace(/</g, '&lt;')}</pre>`);
+
+// ---------------- Dieta ----------------
+sezione('Dieta');
+const testoDieta = `DIETA: Prova
+ACQUA: 2,5 L
+# Colazione 07:30
+- yogurt
+- avena
+oppure
+- pane
+# Pranzo (13:00)
+- pasta
+NOTA: olio a crudo
+Cena: pesce e verdure
+`;
+const pd = parseDietaTesto(testoDieta).piano;
+verifica('nome e acqua 2,5 L → 2500 ml', pd?.nome === 'Prova' && pd.acquaObiettivoMl === 2500, JSON.stringify(pd));
+verifica('3 pasti con ora', pd.schemi[0].pasti.map(p => p.nome + '|' + p.ora).join(',') === 'Colazione|07:30,Pranzo|13:00,Cena|null', pd.schemi[0].pasti.map(p => p.nome + '|' + p.ora).join(','));
+verifica('"oppure" crea l\'alternativa', pd.schemi[0].pasti[0].opzioni.length === 2 && pd.schemi[0].pasti[0].opzioni[1].voci[0] === 'pane');
+verifica('NOTA sotto il pasto', pd.schemi[0].pasti[1].note === 'olio a crudo');
+verifica('"Cena: pesce e verdure" senza # → pasto con voce', pd.schemi[0].pasti[2].opzioni[0].voci[0] === 'pesce e verdure');
+const pd2 = parseDietaTesto(dietaInTesto(pd)).piano;
+verifica('testo → piano → testo: stesso piano', JSON.stringify(pd2.schemi) === JSON.stringify(pd.schemi) && pd2.acquaObiettivoMl === 2500);
+const multi = parseDietaTesto('== Allenamento: mar, sab\n# Colazione\n- a\n# Post allenamento\n- b\n== Altri giorni\n# Colazione\n- c').piano;
+verifica('2 tipi di giornata: mar e sab → Allenamento', multi?.schemi.length === 2 && multi.settimana[1] === 'allenamento' && multi.settimana[5] === 'allenamento' && multi.settimana[0] === 'altri-giorni', JSON.stringify(multi?.settimana));
+verifica('MAIUSCOLO e ora "ore 10.30"', parseDietaTesto('SPUNTINO ore 10.30\n- frutta').piano?.schemi[0].pasti[0].nome === 'Spuntino' && parseDietaTesto('SPUNTINO ore 10.30\n- frutta').piano.schemi[0].pasti[0].ora === '10:30');
+verifica('testo senza pasti → errore chiaro', parseDietaTesto('ciao').piano === null && /# Nome/.test(parseDietaTesto('ciao').avvisi[0]));
+verifica('piano in JSON accettato', leggiPiano(JSON.stringify({ ...pd, formato: 'lifeos-dieta' })).piano?.nome === 'Prova');
+
+S.meta = { impostazioni: {}, pianoDieta: { ...pd, formato: 'lifeos-dieta', dataInizio: '2026-12-01' } };
+S.giorni = new Map([
+  ['2026-12-01', { data: '2026-12-01', dieta: { pasti: { colazione: { s: 'ok', n: 'Colazione' }, pranzo: { s: 'mod', n: 'Pranzo', nota: 'pizza' }, cena: { s: 'no', n: 'Cena' } }, tot: 3, acqua: 2500 } }],
+  ['2026-12-02', { data: '2026-12-02', dieta: { pasti: { colazione: { s: 'ok', n: 'Colazione', o: 1 } }, tot: 3, acqua: 1500, extra: '2 birre' } }],
+]);
+S.sedute = [];
+S.circonferenze = [];
+const rd = riepilogoDieta('2026-12-01', '2026-12-02');
+verifica('report: singolare "1 modificato · 1 saltato"', generaReport({ da: '2026-12-01', a: '2026-12-02', sezioni: ['riepilogo'] }).includes('1 modificato · 1 saltato · 2 non segnati · fuori piano 1 giorno'));
+verifica('riepilogo: 2 fatti, 1 modificato, 1 saltato, 2 non segnati su 6', rd.giorni === 2 && rd.previsti === 6 && rd.ok === 2 && rd.mod === 1 && rd.no === 1 && rd.nonSegnati === 2, JSON.stringify({ ...rd, perPasto: [...rd.perPasto] }));
+verifica('acqua: obiettivo raggiunto 1 giorno su 2', rd.acqua.length === 2 && rd.acquaOk === 1);
+verifica('giorno: opzione B segnata', giornoDieta('2026-12-02').pasti[0].reg.o === 1);
+const rep = generaReport({ da: '2026-12-01', a: '2026-12-02', sezioni: SEZIONI.map(s => s.id) });
+verifica('report: pasti 2/6 (33%)', rep.includes('Pasti: 2/6 come da piano (33%)'), rep);
+verifica('report: modifica con nota', rep.includes('Pranzo modificato: "pizza"') && rep.includes('Cena saltato'));
+verifica('report: fuori piano e acqua', rep.includes('"2 birre"') && rep.includes('Acqua: media 2 L/giorno') && rep.includes('obiettivo 2,5 L raggiunto 1/2 giorni'));
+verifica('report: riepilogo in cima e niente undefined/NaN', rep.indexOf('RIEPILOGO') < rep.indexOf('ALLENAMENTI') && !/undefined|NaN/.test(rep));
+// piano cambiato dopo: il giorno passato resta contato sul piano che aveva (copia "prev")
+S.giorni.set('2026-12-03', { data: '2026-12-03', dieta: {
+  pasti: { colazione: { s: 'ok', n: 'Colazione' }, spuntino: { s: 'ok', n: 'Spuntino' }, merenda: { s: 'no', n: 'Merenda' } },
+  prev: [['colazione', 'Colazione'], ['spuntino', 'Spuntino'], ['pranzo', 'Pranzo'], ['merenda', 'Merenda'], ['cena', 'Cena']], ob: 3000, acqua: 2800 } });
+const g3 = giornoDieta('2026-12-03');
+verifica('piano cambiato: il giorno passato tiene i suoi 5 pasti e l\'obiettivo acqua di allora', g3.tot === 5 && g3.ok === 2 && g3.no === 1 && !g3.pasti.some(p => p.fuoriPiano) && g3.obiettivo === 3000, JSON.stringify({ tot: g3.tot, ob: g3.obiettivo }));
+const rd3 = riepilogoDieta('2026-12-01', '2026-12-03');
+verifica('piano cambiato: mai più fatti che previsti', rd3.previsti === 11 && rd3.ok + rd3.mod <= rd3.previsti && rd3.acquaOk === 1, JSON.stringify({ previsti: rd3.previsti, ok: rd3.ok, acquaOk: rd3.acquaOk }));
+S.giorni.delete('2026-12-03');
+const repSett = generaReport({ da: '2026-11-30', a: '2026-12-06', sezioni: ['riepilogo'] });
+verifica('settimana lun–dom → "REPORT SETTIMANALE"', repSett.startsWith('LIFEOS REPORT SETTIMANALE · Lun 30/11 – Dom 06/12/2026'), repSett.split('\n')[0]);
+log.insertAdjacentHTML('beforeend', `<pre>${rep.replace(/</g, '&lt;')}</pre>`);
 
 document.getElementById('esito').innerHTML = `<b class="${ko ? 'ko' : 'ok'}">${ok} superati, ${ko} falliti</b>`;

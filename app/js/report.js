@@ -1,13 +1,16 @@
 // Report di testo da incollare nella chat con Claude.
 
 import { S, schedaAttiva, schedaPerId, impostazioni, giorno } from './store.js';
-import { addGiorni, diffGiorni, intervallo, fmtGM, fmtGMA, fmtGiornoBreve, fmtNum, media, oggiISO } from './util.js';
+import { addGiorni, diffGiorni, intervallo, fmtGM, fmtGMA, fmtGiornoBreve, fmtNum, media, oggiISO, giornoSett, GIORNI_BREVI } from './util.js';
 import { settimanaDi, infoSettimana, durata, attivitaPrevista, sedutaDef, variante, trovaVariante } from './scheda.js';
 import { serieOk, fmtSerie, migliore1RM, conteggioSerie, prontoASalire, storico } from './progressione.js';
 import { mediaCampo, mediaMobile, valori, baseline, autoregolazione, segnaliDel } from './calcoli.js';
+import { riepilogoDieta, giornoDieta, fmtLitri, pianoDieta } from './dieta.js';
 
 export const SEZIONI = [
+  { id: 'riepilogo', nome: 'Riepilogo' },
   { id: 'allenamenti', nome: 'Allenamenti' },
+  { id: 'dieta', nome: 'Dieta' },
   { id: 'corpo', nome: 'Corpo' },
   { id: 'salute', nome: 'Salute' },
   { id: 'checkin', nome: 'Check-in' },
@@ -31,25 +34,106 @@ function rigaScheda(sch, da, a) {
   return inizio === nOra ? `Scheda: Sett. ${nOra} · ${desc}` : `Scheda: Sett. ${inizio}–${nOra} (sett. ${nOra}: ${desc})`;
 }
 
-function sezioneAllenamenti(sch, imp, da, a) {
-  const righe = ['ALLENAMENTI'];
+const perc = (x, tot) => (tot ? `${Math.round((x / tot) * 100)}%` : '—');
+const pl = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
+/** " · obiettivo 3 L raggiunto 5/7 giorni" (se l'obiettivo è cambiato nel periodo: "2–3 L") */
+function rigaObiettivoAcqua(rd) {
+  if (!rd.giorniConObiettivo) return '';
+  const ob = rd.obMin === rd.obMax ? fmtLitri(rd.obMin) : `${fmtLitri(rd.obMin).replace(' L', '')}–${fmtLitri(rd.obMax)}`;
+  return ` · obiettivo ${ob} raggiunto ${rd.acquaOk}/${pl(rd.giorniConObiettivo, 'giorno', 'giorni')}`;
+}
+
+function contaAllenamenti(sch, imp, da, a) {
   const oggi = oggiISO();
   const giorni = intervallo(da, a).filter(d => d <= oggi);
-  let pesiPrev = 0, kickPrev = 0, sparPrev = 0, kick = 0, spar = 0, mob = 0, corsa = 0;
+  const c = { giorni: giorni.length, pesiPrev: 0, kickPrev: 0, sparPrev: 0, kick: 0, spar: 0, mob: 0, corsa: 0, serieF: 0, serieP: 0 };
   for (const d of giorni) {
     const att = attivitaPrevista(imp, d);
-    if ((att === 'A' || att === 'B') && sch && d >= sch.dataInizio && settimanaDi(sch, d) <= durata(sch)) pesiPrev++;
-    if (att === 'kick') kickPrev++;
-    if (att === 'sparring') sparPrev++;
+    if ((att === 'A' || att === 'B') && sch && d >= sch.dataInizio && settimanaDi(sch, d) <= durata(sch)) c.pesiPrev++;
+    if (att === 'kick') c.kickPrev++;
+    if (att === 'sparring') c.sparPrev++;
     const g = giorno(d)?.attivita || {};
-    if (g.kick) kick++;
-    if (g.sparring) spar++;
-    if (g.mobilita) mob++;
-    if (g.corsa) corsa++;
+    if (g.kick) c.kick++;
+    if (g.sparring) c.spar++;
+    if (g.mobilita) c.mob++;
+    if (g.corsa) c.corsa++;
   }
-  const sedute = S.sedute.filter(s => s.data >= da && s.data <= a && Object.values(s.esercizi || {}).some(v => serieOk(v).length));
-  let r = `Pesi: ${sedute.length}/${pesiPrev} sedute · Kick: ${kick}/${kickPrev} · Sparring: ${spar}/${sparPrev} · Mobilità: ${mob}/${giorni.length}`;
-  if (corsa) r += ` · Corsa: ${corsa}`;
+  c.sedute = S.sedute.filter(s => s.data >= da && s.data <= a && Object.values(s.esercizi || {}).some(v => serieOk(v).length));
+  for (const sed of c.sedute) { const k = conteggioSerie(sed); c.serieF += k.fatte; c.serieP += k.previste; }
+  return c;
+}
+
+function sezioneRiepilogo(sch, imp, da, a, nPeriodo) {
+  const righe = ['RIEPILOGO'];
+  const n = nPeriodo || diffGiorni(da, a) + 1;
+  const pes = valori('peso', da, a).map(x => x.v);
+  const pesPrima = valori('peso', addGiorni(da, -n), addGiorni(da, -1)).map(x => x.v);
+  if (pes.length) {
+    const m = media(pes), mp = pesPrima.length ? media(pesPrima) : null;
+    righe.push(`Peso: media ${f1(m)} kg${mp != null ? ` (${n === 7 ? 'settimana' : 'periodo'} prima ${f1(mp)} → ${diff(m - mp)} kg)` : ''} · min ${f1(Math.min(...pes))} · max ${f1(Math.max(...pes))} · pesate ${pes.length}`);
+  } else righe.push('Peso: nessuna pesata nel periodo');
+
+  const c = contaAllenamenti(sch, imp, da, a);
+  let r = `Allenamento: pesi ${c.sedute.length}/${c.pesiPrev} · kick ${c.kick}/${c.kickPrev} · sparring ${c.spar}/${c.sparPrev} · mobilità ${c.mob}`;
+  if (c.corsa) r += ` · corsa ${c.corsa}`;
+  if (c.serieP) r += ` · serie ${c.serieF}/${c.serieP} (${perc(c.serieF, c.serieP)})`;
+  righe.push(r);
+
+  const rd = riepilogoDieta(da, a);
+  if (rd.previsti) {
+    righe.push(`Dieta: ${rd.ok}/${rd.previsti} pasti come da piano (${perc(rd.ok, rd.previsti)}) · ${pl(rd.mod, 'modificato', 'modificati')} · ${pl(rd.no, 'saltato', 'saltati')}${rd.nonSegnati ? ` · ${pl(rd.nonSegnati, 'non segnato', 'non segnati')}` : ''}${rd.extra.length ? ` · fuori piano ${pl(rd.extra.length, 'giorno', 'giorni')}` : ''}`);
+  } else if (!rd.piano) righe.push('Dieta: nessun piano caricato');
+  if (rd.acqua.length) {
+    righe.push(`Acqua: media ${fmtLitri(media(rd.acqua))}/giorno${rigaObiettivoAcqua(rd)}`);
+  }
+
+  const sonno = mediaCampo('salute.sonno', da, a), hrv = mediaCampo('salute.hrv', da, a), passi = mediaCampo('salute.passi', da, a);
+  const bh = baseline('salute.hrv', da).media;
+  if (sonno != null || hrv != null || passi != null) {
+    righe.push(`Recupero: sonno ${sonno != null ? f1(sonno) + ' h' : '—'} · HRV ${hrv != null ? f0(hrv) + ' ms' : '—'}${bh != null && hrv != null ? ` (mia media ${f0(bh)})` : ''} · passi ${passi != null ? fmtNum(passi, 0, { migliaia: true }) : '—'}/giorno`);
+  }
+  const m = k => { const v = mediaCampo('checkin.' + k, da, a); return v != null ? f1(v) : '—'; };
+  if (mediaCampo('checkin.energia', da, a) != null) righe.push(`Check-in: energia ${m('energia')} · umore ${m('umore')} · stress ${m('stress')} · dolori ${m('dolori')}`);
+  return righe;
+}
+
+function sezioneDieta(da, a) {
+  const rd = riepilogoDieta(da, a);
+  const p = rd.piano || pianoDieta();
+  if (!rd.giorni) return [p ? 'DIETA: nessun giorno segnato nel periodo' : 'DIETA: nessun piano caricato'];
+  const righe = [`DIETA${p ? ` · piano "${p.nome}"` : ''}`];
+  if (rd.previsti) {
+    righe.push(`Pasti: ${rd.ok}/${rd.previsti} come da piano (${perc(rd.ok, rd.previsti)}) · ${pl(rd.mod, 'modificato', 'modificati')} · ${pl(rd.no, 'saltato', 'saltati')} · ${pl(rd.nonSegnati, 'non segnato', 'non segnati')}`);
+    const perPasto = [...rd.perPasto.entries()].filter(([, c]) => c.tot || c.ok || c.mod || c.no).map(([nome, c]) => {
+      const extra = [c.mod ? `${c.mod} mod.` : '', c.no ? `${c.no} salt.` : ''].filter(Boolean).join(', ');
+      return `${nome} ${c.ok}/${c.tot}${extra ? ` (${extra})` : ''}`;
+    });
+    if (perPasto.length) righe.push(`Per pasto (come da piano/previsti): ${perPasto.join(' · ')}`);
+  }
+  const ev = rd.eventi.filter(e => e.s !== 'opz');
+  if (ev.length) {
+    righe.push('Modifiche e pasti saltati:');
+    for (const e of ev) righe.push(`- ${fmtGiornoBreve(e.data)} · ${e.pasto} ${e.s === 'mod' ? 'modificato' : 'saltato'}${e.nota ? `: "${e.nota.replace(/\s+/g, ' ').trim()}"` : ''}`);
+  }
+  const opz = rd.eventi.filter(e => e.s === 'opz');
+  if (opz.length) righe.push(`Alternative scelte: ${opz.map(e => `${fmtGM(e.data)} ${e.pasto} ${e.nota.replace(/^Opzione /, 'opz. ')}`).join(' · ')}`);
+  if (rd.extra.length) {
+    righe.push('Fuori piano:');
+    for (const x of rd.extra) righe.push(`- ${fmtGiornoBreve(x.data)}: "${x.testo.replace(/\s+/g, ' ').trim()}"`);
+  }
+  if (rd.acqua.length) {
+    const tot = rd.acqua.reduce((s, x) => s + x, 0);
+    righe.push(`Acqua: media ${fmtLitri(tot / rd.acqua.length)}/giorno (${pl(rd.acqua.length, 'giorno segnato', 'giorni segnati')}) · totale ${fmtLitri(tot)}${rigaObiettivoAcqua(rd)}`);
+  } else righe.push('Acqua: non segnata');
+  return righe;
+}
+
+function sezioneAllenamenti(sch, imp, da, a) {
+  const righe = ['ALLENAMENTI'];
+  const c = contaAllenamenti(sch, imp, da, a);
+  const sedute = c.sedute;
+  let r = `Pesi: ${sedute.length}/${c.pesiPrev} sedute · Kick: ${c.kick}/${c.kickPrev} · Sparring: ${c.spar}/${c.sparPrev} · Mobilità: ${c.mob}/${c.giorni}`;
+  if (c.corsa) r += ` · Corsa: ${c.corsa}`;
   righe.push(r);
 
   let fatte = 0, previste = 0;
@@ -209,9 +293,10 @@ function sezioneSegnali(da, a) {
 }
 
 function sezioneGiornalieri(da, a) {
-  const righe = ['DATI GIORNALIERI', 'data | peso | sonno | hrv | fcr | passi | wp | E U S D | attività'];
+  const righe = ['DATI GIORNALIERI', 'data | peso | sonno | hrv | fcr | passi | wp | E U S D | pasti | acqua | attività'];
   for (const d of intervallo(da, a)) {
     const g = giorno(d) || {};
+    const gd = giornoDieta(d);
     const s = g.salute || {}, c = g.checkin || {}, at = g.attivita || {};
     const act = [];
     for (const sed of S.sedute.filter(x => x.data === d && Object.values(x.esercizi || {}).some(v => serieOk(v).length))) act.push(`pesi ${sed.seduta}`);
@@ -229,6 +314,8 @@ function sezioneGiornalieri(da, a) {
       s.passi != null ? fmtNum(s.passi, 0, { migliaia: true }) : '—',
       s.walking != null ? f0(s.walking) : '—',
       eusd,
+      gd.tot && gd.segnati ? `${gd.ok + gd.mod}/${gd.tot}${gd.mod ? ` (${gd.mod} mod)` : ''}` : '—',
+      gd.acqua ? fmtLitri(gd.acqua).replace(' L', '') : '—',
       act.length ? act.join('+') : '—',
     ].join(' | '));
   }
@@ -239,13 +326,23 @@ export function generaReport({ da, a, sezioni }) {
   const sch = schedaAttiva();
   const imp = impostazioni();
   const n = diffGiorni(da, a) + 1;
-  const blocchi = [[`LIFEOS REPORT · ${fmtGM(da)}–${fmtGMA(a)} (${n} giorni)`, rigaScheda(sch, da, a)]];
+  const settimana = n === 7 && giornoSett(da) === 0;
+  const titolo = settimana
+    ? `LIFEOS REPORT SETTIMANALE · ${GIORNI_BREVI[0]} ${fmtGM(da)} – ${GIORNI_BREVI[6]} ${fmtGMA(a)}`
+    : `LIFEOS REPORT · ${fmtGM(da)}–${fmtGMA(a)} (${n} giorni)`;
+  const blocchi = [[titolo, rigaScheda(sch, da, a)]];
+  // per una settimana non ancora finita uso i giorni fino a oggi
+  const oggi = oggiISO();
+  const ad = a > oggi && da <= oggi ? oggi : a;
+  if (ad !== a) blocchi[0].push(`(settimana in corso: dati fino a ${fmtGiornoBreve(ad)})`);
   const on = id => sezioni.includes(id);
-  if (on('allenamenti')) blocchi.push(sezioneAllenamenti(sch, imp, da, a));
-  if (on('corpo')) blocchi.push(sezioneCorpo(da, a));
-  if (on('salute')) blocchi.push(sezioneSalute(da, a));
-  if (on('checkin')) blocchi.push(sezioneCheckin(da, a));
-  if (on('segnali')) blocchi.push(sezioneSegnali(da, a));
-  if (on('giornalieri')) blocchi.push(sezioneGiornalieri(da, a));
+  if (on('riepilogo')) blocchi.push(sezioneRiepilogo(sch, imp, da, ad, n));
+  if (on('allenamenti')) blocchi.push(sezioneAllenamenti(sch, imp, da, ad));
+  if (on('dieta')) blocchi.push(sezioneDieta(da, ad));
+  if (on('corpo')) blocchi.push(sezioneCorpo(da, ad));
+  if (on('salute')) blocchi.push(sezioneSalute(da, ad));
+  if (on('checkin')) blocchi.push(sezioneCheckin(da, ad));
+  if (on('segnali')) blocchi.push(sezioneSegnali(da, ad));
+  if (on('giornalieri')) blocchi.push(sezioneGiornalieri(da, ad));
   return blocchi.map(b => b.join('\n')).join('\n\n');
 }

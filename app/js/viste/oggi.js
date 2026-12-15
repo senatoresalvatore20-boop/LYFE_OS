@@ -10,6 +10,8 @@ import { conteggioSerie, serieOk } from '../progressione.js';
 import { autoregolazione, MESSAGGI_AVVISO, baseline, campo, mediaMobile } from '../calcoli.js';
 import { esportaBackup } from '../backup.js';
 import { incollaDaSalute } from './salute.js';
+import { cardDietaOggi } from './dieta.js';
+import { aggiungiAcqua, fmtLitri } from '../dieta.js';
 
 export const titolo = 'Oggi';
 let giornoSel = null;
@@ -215,6 +217,9 @@ function avvisi(d) {
     </div>`);
   }
   if (d === oggi) {
+    if (giornoSett(oggi) === 6) {
+      out.push(`<div class="discreto">${ICONE.report}<span>È domenica: il report della settimana è pronto</span><button class="btn-link" data-az="report-settimana">Genera</button></div>`);
+    }
     const haDati = S.giorni.size > 0 || S.sedute.length > 0;
     const gg = giorniFa(S.meta.ultimoBackup);
     if (haDati && (gg == null || gg > 7)) {
@@ -248,6 +253,7 @@ export async function mostra(el, app) {
       ${cardSeduta(d)}
       ${cardCheckin(d)}
       ${cardPeso(d)}
+      ${cardDietaOggi(d)}
       ${cardRecupero(d)}
       ${cardAttivita(d)}
       ${cardSettimana(d)}
@@ -307,6 +313,14 @@ export async function mostra(el, app) {
       if (r !== 'annullato') { toast('Backup creato ✓'); app.ridisegna(); }
     } else if (az === 'vai-corpo') {
       app.vai('corpo');
+    } else if (az === 'vai-dieta') {
+      app.vai('dieta', { data: d });
+    } else if (az === 'acqua') {
+      const tot = await aggiungiAcqua(d, Number(b.dataset.ml));
+      toast(`Acqua: ${fmtLitri(tot)}`, 1200);
+      await app.ridisegna();
+    } else if (az === 'report-settimana') {
+      app.vai('report', { periodo: 'sett', genera: true });
     }
   };
 }

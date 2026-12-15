@@ -215,4 +215,7 @@ export const ICONE = {
   aggiorna: svg('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/>'),
   scarica: svg('<path d="M12 3.5v11M8 10.5l4 4 4-4M5 19.5h14"/>'),
   carica: svg('<path d="M12 14.5v-11M8 7.5l4-4 4 4M5 19.5h14"/>'),
+  dieta: svg('<path d="M6 3v5a2.5 2.5 0 0 0 5 0V3M8.5 3v18"/><path d="M17.5 21V3c-2 1.2-3 3.8-3 7v3.5h3"/>'),
+  acqua: svg('<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/>'),
+  matita: svg('<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 7l4 4"/>'),
 };

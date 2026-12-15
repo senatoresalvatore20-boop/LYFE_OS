@@ -1,0 +1,18 @@
+# Netlify pubblica SOLO la cartella app/: test, strumenti, materiale e backup restano fuori.
+# Nessuna build: i file si pubblicano così come sono.
+[build]
+  publish = "app"
+  command = ""
+
+# Il service worker va sempre riletto: così "Nuova versione pronta" arriva subito.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"

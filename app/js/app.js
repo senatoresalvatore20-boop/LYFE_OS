@@ -8,12 +8,13 @@ import { ICONE, $, $$, toast, debounce, esc } from './util.js';
 import { ridisegnaTutti } from './grafici.js';
 import * as oggi from './viste/oggi.js';
 import * as palestra from './viste/palestra.js';
+import * as dieta from './viste/dieta.js';
 import * as corpo from './viste/corpo.js';
 import * as salute from './viste/salute.js';
 import * as report from './viste/report.js';
 import * as impostazioni from './viste/impostazioni.js';
 
-const VISTE = { oggi, palestra, corpo, salute, report, impostazioni };
+const VISTE = { oggi, palestra, dieta, corpo, salute, report, impostazioni };
 
 export const app = {
   vista: null,
@@ -148,6 +149,7 @@ export async function cercaAggiornamento() {
 
 // ---------- Avvio ----------
 async function avvia() {
+  window.__lifeosAvviato = true;
   $('#btn-imp').innerHTML = ICONE.imp;
   $('#btn-indietro').innerHTML = ICONE.sx;
   for (const t of $$('.tab')) t.querySelector('.tab-ico').innerHTML = ICONE[t.dataset.vista];
@@ -201,7 +203,7 @@ async function avvia() {
 
   // Solo per i test in locale
   if (['localhost', '127.0.0.1'].includes(location.hostname)) {
-    window.__lifeos = { app, ...(await import('./store.js')), backup: await import('./backup.js') };
+    window.__lifeos = { app, ...(await import('./store.js')), backup: await import('./backup.js'), dieta: await import('./dieta.js') };
   }
 }
 

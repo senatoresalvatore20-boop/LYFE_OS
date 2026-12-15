@@ -4,7 +4,9 @@
 
 import http.server
 import os
+import socket
 import sys
+import threading
 
 PORTA = int(sys.argv[1]) if len(sys.argv) > 1 else 8642
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -24,4 +26,17 @@ class SenzaCache(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-http.server.ThreadingHTTPServer(('127.0.0.1', PORTA), SenzaCache).serve_forever()
+class ServerIPv6(http.server.ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
+# Solo sul computer (127.0.0.1 e ::1), non sulla rete di casa.
+# "localhost" su Windows può voler dire 127.0.0.1 oppure ::1: rispondo su tutti e due.
+principale = http.server.ThreadingHTTPServer(('127.0.0.1', PORTA), SenzaCache)
+try:
+    v6 = ServerIPv6(('::1', PORTA), SenzaCache)
+    threading.Thread(target=v6.serve_forever, daemon=True).start()
+except OSError:
+    pass
+print(f'LifeOS: http://localhost:{PORTA}/app/   ·   test: http://localhost:{PORTA}/test/   (Ctrl+C per fermare)', flush=True)
+principale.serve_forever()

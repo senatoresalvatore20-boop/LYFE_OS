@@ -1,6 +1,6 @@
 # Guida di LifeOS
 
-Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Comando Rapido, fare i backup su iCloud e aggiornarlo. In fondo trovi i limiti di iOS da conoscere.
+Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Comando Rapido, usare la sezione Dieta e il report della domenica, fare i backup su iCloud e aggiornarlo. In fondo trovi i limiti di iOS da conoscere.
 
 ---
 
@@ -8,7 +8,7 @@ Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Coman
 
 ### iPhone
 
-1. Apri **Safari** (deve essere Safari, non Chrome) e vai all'indirizzo dell'app, per esempio `https://NOMEUTENTE.github.io/lifeos/`.
+1. Apri **Safari** (deve essere Safari, non Chrome) e vai all'indirizzo dell'app su Netlify, per esempio `https://NOME-SCELTO.netlify.app`.
 2. Tocca **Condividi** (il quadrato con la freccia in su) nella barra in basso.
 3. Scorri e tocca **Aggiungi alla schermata Home**.
 4. Lascia il nome "LifeOS" e tocca **Aggiungi**.
@@ -22,9 +22,11 @@ Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Coman
 ### Da sapere subito
 
 - **Apri LifeOS sempre dall'icona sulla Home.** L'app sulla Home e la stessa pagina aperta in Safari hanno **due archivi separati**: i dati inseriti in uno non compaiono nell'altro.
-- iPhone e iPad **non si sincronizzano** tra loro. Per spostare i dati usa il backup (sezione 3).
+- iPhone e iPad **non si sincronizzano** tra loro. Per spostare i dati usa il backup (sezione 5).
 - Al primo avvio controlla **Impostazioni › App**: "Aperta dalla Home" deve dire **sì**.
 - Puoi provare l'app con **Impostazioni › Dati demo**. I dati di prova stanno in un archivio separato e si cancellano con "Esci e cancella".
+- **Non cambiare più l'indirizzo** dopo aver iniziato a usarla: i dati sono legati all'indirizzo. Se un giorno cambia, fai un backup prima e importalo nell'app al nuovo indirizzo.
+- Se vedi **"LifeOS non si è avviato"**, hai aperto il file `index.html` direttamente dal computer: apri invece l'indirizzo Netlify (o, sul computer, il server locale descritto nel README).
 
 ---
 
@@ -159,7 +161,69 @@ Se qualcosa non torna:
 
 ---
 
-## 3. Backup, importazione ed esportazione
+## 3. Dieta e acqua
+
+LifeOS **non** ti dà una dieta, calorie o consigli: segna solo il **tuo** piano (quello del nutrizionista, o scritto da te) e cosa hai fatto davvero.
+
+### Caricare il piano
+
+1. **Dieta** › **Incolla il piano**.
+2. Incolla il testo della dieta, oppure scrivilo così:
+
+   ```
+   DIETA: Il mio piano
+   ACQUA: 3 L
+
+   # Colazione 07:30
+   - 170 g yogurt greco
+   - 40 g fiocchi d'avena
+   oppure
+   - 2 fette di pane integrale
+   - 30 g bresaola
+
+   # Pranzo 13:00
+   - 90 g pasta integrale
+   NOTA: olio a crudo, 1 cucchiaio
+   ```
+
+   - `# Nome ora` inizia un pasto (vanno bene anche righe come `Pranzo:` o `CENA (20:30)`).
+   - `oppure` da solo su una riga: un'alternativa dello stesso pasto (A, B…).
+   - `NOTA:` sotto un pasto: un'indicazione per quel pasto.
+   - Giornate diverse (es. allenamento e riposo): `== Allenamento: mar, sab` prima dei pasti di quei giorni, poi `== Altri giorni`.
+3. Sotto il riquadro vedi subito cosa ha capito LifeOS. Correggi se serve, poi **Salva piano**.
+
+Il piano resta **solo sul telefono** e finisce nel backup. Per cambiarlo: **Dieta › Il tuo piano › Modifica**. I giorni già segnati restano contati sul piano che avevi allora.
+
+### Ogni giorno
+
+- Per ogni pasto tocca **Fatto**, **Modificato** o **Saltato**. Se è modificato, scrivi cosa hai cambiato (es. "pizza al posto della pasta"); se è saltato, puoi scrivere il motivo. Toccare di nuovo lo stesso tasto toglie il segno.
+- Se il pasto ha alternative, scegli **A** o **B** prima di segnarlo.
+- **Acqua**: +250 ml, +500 ml, +1 L (o −250 per correggere). Tocca il numero dei litri per scrivere il totale a mano. La barra mostra quanto manca all'obiettivo del piano.
+- **Fuori piano**: quello che hai mangiato in più.
+- Puoi segnare anche i giorni passati con le frecce in alto o toccando un giorno della settimana.
+- In **Oggi** trovi un riquadro Dieta con i pasti fatti e i tasti rapidi dell'acqua.
+
+---
+
+## 4. Il report della settimana
+
+La domenica, in **Oggi**, compare **"È domenica: il report della settimana è pronto" › Genera**.
+
+In alternativa: **Report** › **Settimana** (da lunedì a domenica), **Scorsa** (la settimana prima), **28 giorni** o **Date**.
+
+Il report comincia con un **Riepilogo**:
+
+- **peso**: media della settimana e differenza con la settimana prima;
+- **allenamento**: sedute di pesi, kick, sparring e serie fatte su quelle previste;
+- **dieta**: pasti come da piano, modificati e saltati;
+- **acqua**: media al giorno e giorni in cui hai raggiunto l'obiettivo;
+- **recupero e check-in**.
+
+Poi seguono i dettagli (allenamenti, dieta con ogni modifica e pasto saltato, corpo, salute, check-in, dati giorno per giorno). Tocca **Copia** e incollalo dove vuoi: nella chat con Claude, nelle Note, in un messaggio al coach o al nutrizionista. Con le spunte delle sezioni scegli cosa includere.
+
+---
+
+## 5. Backup, importazione ed esportazione
 
 I dati di LifeOS stanno **solo sul dispositivo**, nell'archivio dell'app. Safari può cancellare i dati dei siti che non usi per settimane. L'app sulla Home è più protetta, ma **la vera garanzia è il backup su iCloud**.
 
@@ -175,7 +239,7 @@ Il file si chiama `lifeos-backup-AAAA-MM-GG.json`. In Oggi compare un promemoria
 ### Ripristinare o importare un backup
 
 1. **Impostazioni › Backup › Importa** › scegli il file da iCloud Drive › LifeOS.
-2. LifeOS mostra un'anteprima: quante sedute, pesate, check-in e giorni con dati Salute contiene il file, e di quale periodo.
+2. LifeOS mostra un'anteprima: quante sedute, pesate, check-in, giorni con dati Salute e giorni con dieta e acqua contiene il file, e di quale periodo.
 3. Scegli come importare:
    - **Unisci ai dati attuali**: aggiunge ciò che manca. Se lo stesso giorno o la stessa seduta esistono in tutti e due, vince la modifica più recente.
    - **Sostituisci tutto**: cancella i dati attuali e mette quelli del backup. Prima LifeOS salva da solo una **copia automatica** dello stato attuale (Impostazioni › Backup › Copie automatiche).
@@ -185,15 +249,11 @@ Il file si chiama `lifeos-backup-AAAA-MM-GG.json`. In Oggi compare un promemoria
 1. Sul vecchio: **Esporta** su iCloud Drive › LifeOS.
 2. Sul nuovo: aggiungi LifeOS alla Home (sezione 1), poi **Importa** › **Sostituisci tutto**.
 
-### Esportare un report per Claude
-
-1. **Report** › scegli il periodo (7, 14, 28 giorni o date) e le sezioni.
-2. **Genera report** › **Copia** (o **Condividi**).
-3. Incollalo nella chat con Claude e chiedi di analizzarlo.
+Lo stesso vale per usare LifeOS **sia su iPhone sia su iPad**: i due archivi sono separati, quindi scegli il dispositivo dove segni ogni giorno e usa l'altro per consultare, importando ogni tanto il backup (**Unisci ai dati attuali**).
 
 ---
 
-## 4. Aggiornare l'app
+## 6. Aggiornare l'app
 
 ### Sul telefono
 
@@ -210,7 +270,7 @@ La **data di inizio** della scheda si cambia in **Impostazioni › Scheda**.
 
 ---
 
-## 5. Limiti di iOS da conoscere
+## 7. Limiti di iOS da conoscere
 
 - **Niente vibrazione.** Safari su iPhone non permette alle pagine web di far vibrare il telefono.
 - **Suono del timer e tasto silenzioso.** Con il silenzioso attivo il beep non si sente: guarda la barra del timer. Il suono non interrompe la musica.

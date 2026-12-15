@@ -4,7 +4,34 @@
 import { S, schedaAttiva, impostazioni, salvaImpostazioni, aggiornaGiorno, salvaSeduta, salvaCirconferenze } from './store.js';
 import { oggiISO, addGiorni, lunediDi, intervallo, uid, arrotonda } from './util.js';
 import { settimanaDi, attivitaPrevista, sedutaDef, prescrizione, durata } from './scheda.js';
+import { parseDietaTesto, salvaPianoDieta } from './dieta.js';
 import * as db from './db.js';
+
+// Piano dieta di esempio (solo per la demo)
+const DIETA_DEMO = `DIETA: Piano di esempio
+ACQUA: 3 L
+# Colazione 07:30
+- 170 g yogurt greco
+- 40 g fiocchi d'avena
+- 1 frutto
+oppure
+- 2 fette di pane integrale
+- 30 g bresaola
+# Spuntino 10:30
+- 25 g frutta secca
+# Pranzo 13:00
+- 90 g pasta o riso
+- 150 g petto di pollo
+- verdure
+# Merenda 17:00
+- 1 yogurt
+- 1 frutto
+# Cena 20:30
+- 200 g pesce o carne bianca
+- 60 g pane
+- verdure`;
+const MODIFICHE_DEMO = ['pizza al posto della pasta', 'pane in più', 'gelato invece della frutta', 'mangiato fuori: sushi', 'porzione più piccola'];
+const EXTRA_DEMO = ['2 birre', 'cornetto al bar', 'qualche patatina', 'fetta di torta a una cena'];
 
 // Generatore pseudo-casuale con seme: i dati demo sono sempre uguali
 function rng(seme) {
@@ -47,6 +74,11 @@ export async function popolaDemoSeVuoto() {
   const sch = schedaAttiva();
   const da = addGiorni(inizio, -28);
 
+  const { piano } = parseDietaTesto(DIETA_DEMO);
+  const inizioDieta = addGiorni(oggi, -27);
+  await salvaPianoDieta({ ...piano, dataInizio: inizioDieta });
+  const pastiDemo = piano.schemi[0].pasti;
+
   let peso = 82.4;
   const zone = ['ginocchio dx', 'spalla sx', 'lombare'];
   for (const d of intervallo(da, addGiorni(oggi, -1))) {
@@ -75,6 +107,20 @@ export async function popolaDemoSeVuoto() {
       },
     };
     if (patch.checkin.dolori >= 3) patch.checkin.dove = zone[Math.floor(r() * zone.length)];
+    if (d >= inizioDieta) {
+      const pasti = {};
+      for (const p of pastiDemo) {
+        const x = r();
+        if (x < 0.8) pasti[p.id] = { s: 'ok', n: p.nome, o: p.opzioni.length > 1 && r() < 0.3 ? 1 : undefined };
+        else if (x < 0.9) pasti[p.id] = { s: 'mod', n: p.nome, nota: MODIFICHE_DEMO[Math.floor(r() * MODIFICHE_DEMO.length)] };
+        else if (x < 0.96) pasti[p.id] = { s: 'no', n: p.nome };
+      }
+      patch.dieta = {
+        pasti, prev: pastiDemo.map(p => [p.id, p.nome]), schema: piano.schemi[0].id, ob: piano.acquaObiettivoMl,
+        acqua: Math.round((1750 + r() * 1500) / 250) * 250,
+        extra: r() < 0.12 ? EXTRA_DEMO[Math.floor(r() * EXTRA_DEMO.length)] : undefined,
+      };
+    }
     await aggiornaGiorno(d, patch);
   }
 

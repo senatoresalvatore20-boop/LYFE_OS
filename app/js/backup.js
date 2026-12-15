@@ -68,6 +68,8 @@ export function anteprima(dati) {
     pesate: g.filter(x => x.peso != null).length,
     checkin: g.filter(x => x.checkin && Object.keys(x.checkin).length).length,
     salute: g.filter(x => x.salute && Object.keys(x.salute).length).length,
+    dieta: g.filter(x => x.dieta && Object.keys(x.dieta).length).length,
+    pianoDieta: !!(dati.meta || []).find(m => m.chiave === 'pianoDieta')?.valore,
     circonferenze: dati.circonferenze.length,
     schede: dati.schede.length,
     da: date[0] || null,

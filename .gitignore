@@ -1,6 +1,7 @@
 # Dati personali: non devono MAI finire su GitHub
 materiale/
 backup/
+privato/
 
 # Impostazioni locali di Claude Code
 .claude/

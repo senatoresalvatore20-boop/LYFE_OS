@@ -72,7 +72,7 @@ body.con-timer main { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bo
 .tab {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: 44px; border: 0; background: none; color: var(--txt3);
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.01em;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.01em; min-width: 0; white-space: nowrap;
 }
 .tab-ico svg { width: 25px; height: 25px; }
 .tab.attiva { color: var(--acc); }
@@ -256,6 +256,39 @@ details.piega[open] > summary::after { transform: rotate(-135deg); margin-bottom
 .peso-rapido { display: flex; gap: 8px; }
 .peso-rapido .input-unita { flex: 1; }
 .peso-rapido input { font-size: 20px; font-weight: 700; text-align: left; }
+button.giorno { border: 0; color: inherit; font: inherit; width: 100%; }
+button.giorno:disabled { opacity: 0.45; }
+
+/* ---------- Dieta ---------- */
+.riepilogo-dieta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.riepilogo-dieta > div { background: var(--card); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.riepilogo-dieta b { display: block; font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.riepilogo-dieta span { font-size: 11.5px; color: var(--txt3); font-weight: 600; }
+.pasto-nome { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.card.pasto.segnato-ok { border-color: rgba(255, 90, 31, 0.35); }
+.voci { margin: 8px 0 0; padding-left: 18px; color: var(--txt2); font-size: 14.5px; line-height: 1.5; }
+.voci li::marker { color: var(--txt3); }
+.stati { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.stati button {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; padding: 0 4px; border-radius: 12px;
+  border: 1px solid var(--linea); background: var(--card2); color: var(--txt2);
+  font-weight: 650; font-size: 14px; white-space: nowrap;
+}
+.stati button svg { width: 16px; height: 16px; flex: none; stroke-width: 2.2; }
+.stati .ok-s.on { background: var(--acc); border-color: var(--acc); color: var(--acc-scuro); }
+.stati .mod-s.on { background: var(--acc-bg); border-color: var(--acc); color: var(--acc); }
+.stati .no-s.on { background: var(--card3); border-color: var(--txt3); color: var(--txt); }
+.pasto textarea { margin-top: 8px; min-height: 64px; }
+.seg-piccolo button { min-height: 34px; font-size: 13.5px; }
+.barra { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; margin: 10px 0 12px; }
+.barra > div { height: 100%; background: var(--acc); border-radius: 4px; transition: width 0.25s; }
+.acqua-btn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.acqua-btn-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.acqua-btn .btn { padding: 0 4px; font-size: 14.5px; white-space: nowrap; }
+.acqua-tot { border: 0; background: none; padding: 0; color: var(--txt); text-align: left; }
+.acqua-tot .enorme { display: inline; }
+textarea.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; line-height: 1.45; min-height: 260px; }
 
 /* ---------- Palestra ---------- */
 .es { background: var(--card); border-radius: var(--r); padding: 12px; margin-bottom: 10px; border: 1px solid rgba(255, 255, 255, 0.035); break-inside: avoid; }
