@@ -19,10 +19,14 @@ Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Coman
 2. Tocca **Condividi** in alto a destra, accanto alla barra degli indirizzi.
 3. Tocca **Aggiungi alla schermata Home**, poi **Aggiungi**.
 
+### Computer
+
+Apri lo stesso link in Chrome o Edge. Sullo schermo largo le sezioni sono nel menu a sinistra e le pagine si allargano su due colonne; il piano della dieta si modifica in un riquadro grande. Se vuoi un'icona come un programma: in Chrome o Edge, icona **Installa** nella barra degli indirizzi.
+
 ### Da sapere subito
 
 - **Apri LifeOS sempre dall'icona sulla Home.** L'app sulla Home e la stessa pagina aperta in Safari hanno **due archivi separati**: i dati inseriti in uno non compaiono nell'altro.
-- iPhone e iPad **non si sincronizzano** tra loro. Per spostare i dati usa il backup (sezione 5).
+- iPhone, iPad e computer **non si sincronizzano** tra loro: ognuno ha i suoi dati. Per spostarli usa il backup (sezione 5).
 - Al primo avvio controlla **Impostazioni › App**: "Aperta dalla Home" deve dire **sì**.
 - Puoi provare l'app con **Impostazioni › Dati demo**. I dati di prova stanno in un archivio separato e si cancellano con "Esci e cancella".
 - **Non cambiare più l'indirizzo** dopo aver iniziato a usarla: i dati sono legati all'indirizzo. Se un giorno cambia, fai un backup prima e importalo nell'app al nuovo indirizzo.
@@ -165,9 +169,17 @@ Se qualcosa non torna:
 
 LifeOS **non** ti dà una dieta, calorie o consigli: segna solo il **tuo** piano (quello del nutrizionista, o scritto da te) e cosa hai fatto davvero.
 
-### Caricare il piano
+### Il tuo piano è già dentro
 
-1. **Dieta** › **Incolla il piano**.
+Il piano del nutrizionista è **già nell'app**: al primo avvio lo trovi in **Dieta**, su ogni dispositivo, senza caricare niente. Ogni giorno della settimana ha i suoi pasti.
+
+- **Dieta nuova**: mandala a Claude, che la inserisce nell'app. Al primo avvio dopo l'aggiornamento sostituisce quella vecchia; i giorni già segnati restano contati sul piano di allora.
+- **Piccola modifica tua**: **Dieta › Il tuo piano › Modifica**. Resta finché non arriva una dieta nuova.
+- **Eliminato per sbaglio?** **Dieta › Rimetti il mio piano**.
+
+### Caricare un piano a mano
+
+1. **Dieta** › **Incolla il piano** (oppure **Da file**).
 2. Incolla il testo della dieta, oppure scrivilo così:
 
    ```
@@ -192,7 +204,7 @@ LifeOS **non** ti dà una dieta, calorie o consigli: segna solo il **tuo** piano
    - Giornate diverse (es. allenamento e riposo): `== Allenamento: mar, sab` prima dei pasti di quei giorni, poi `== Altri giorni`.
 3. Sotto il riquadro vedi subito cosa ha capito LifeOS. Correggi se serve, poi **Salva piano**.
 
-Il piano resta **solo sul telefono** e finisce nel backup. Per cambiarlo: **Dieta › Il tuo piano › Modifica**. I giorni già segnati restano contati sul piano che avevi allora.
+Un piano caricato a mano resta sul dispositivo dove l'hai caricato e finisce nel backup. I giorni già segnati restano contati sul piano che avevi allora.
 
 ### Ogni giorno
 
@@ -249,7 +261,7 @@ Il file si chiama `lifeos-backup-AAAA-MM-GG.json`. In Oggi compare un promemoria
 1. Sul vecchio: **Esporta** su iCloud Drive › LifeOS.
 2. Sul nuovo: aggiungi LifeOS alla Home (sezione 1), poi **Importa** › **Sostituisci tutto**.
 
-Lo stesso vale per usare LifeOS **sia su iPhone sia su iPad**: i due archivi sono separati, quindi scegli il dispositivo dove segni ogni giorno e usa l'altro per consultare, importando ogni tanto il backup (**Unisci ai dati attuali**).
+Lo stesso vale per usare LifeOS **su iPhone, iPad e computer**: gli archivi sono separati, quindi scegli il dispositivo dove segni ogni giorno e usa gli altri per consultare, importando ogni tanto il backup (**Unisci ai dati attuali**). Sul computer il file di backup lo trovi nella cartella **iCloud Drive › LifeOS**, se hai iCloud per Windows.
 
 ---
 

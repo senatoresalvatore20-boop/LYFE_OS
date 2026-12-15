@@ -8,7 +8,7 @@ import { settimanaDi, prescrizione, sedutaDef } from '../app/js/scheda.js';
 import { suggerimento, e1rm, fmtSerie } from '../app/js/progressione.js';
 import { autoregolazione, segnaliDel } from '../app/js/calcoli.js';
 import { generaReport, SEZIONI } from '../app/js/report.js';
-import { parseDietaTesto, dietaInTesto, leggiPiano, riepilogoDieta, giornoDieta } from '../app/js/dieta.js';
+import { parseDietaTesto, dietaInTesto, leggiPiano, riepilogoDieta, giornoDieta, impronta } from '../app/js/dieta.js';
 
 const log = document.getElementById('log');
 let ok = 0, ko = 0;
@@ -271,6 +271,14 @@ verifica('piano cambiato: mai più fatti che previsti', rd3.previsti === 11 && r
 S.giorni.delete('2026-12-03');
 const repSett = generaReport({ da: '2026-11-30', a: '2026-12-06', sezioni: ['riepilogo'] });
 verifica('settimana lun–dom → "REPORT SETTIMANALE"', repSett.startsWith('LIFEOS REPORT SETTIMANALE · Lun 30/11 – Dom 06/12/2026'), repSett.split('\n')[0]);
+
+sezione('Dieta inclusa nell\'app');
+const testoIncl = await (await fetch('../app/data/dieta.txt', { cache: 'no-cache' })).text();
+const incl = leggiPiano(testoIncl);
+verifica('data/dieta.txt si legge senza avvisi', !!incl.piano && incl.avvisi.length === 0, incl.avvisi.join(' · '));
+verifica('7 giorni, ognuno col suo tipo di giornata', incl.piano?.schemi.length === 7 && incl.piano.settimana.every((id, i) => id === incl.piano.schemi[i].id), JSON.stringify(incl.piano?.settimana));
+verifica('acqua 3,5 L, lunedì 5 pasti, domenica 3', incl.piano?.acquaObiettivoMl === 3500 && incl.piano.schemi[0].pasti.length === 5 && incl.piano.schemi[6].pasti.length === 3);
+verifica('impronta: uguale con a capo Windows, diversa se cambia il testo', impronta(testoIncl) === impronta(testoIncl.replace(/\n/g, '\r\n')) && impronta(testoIncl) !== impronta(testoIncl + 'x'));
 log.insertAdjacentHTML('beforeend', `<pre>${rep.replace(/</g, '&lt;')}</pre>`);
 
 document.getElementById('esito').innerHTML = `<b class="${ko ? 'ko' : 'ok'}">${ok} superati, ${ko} falliti</b>`;

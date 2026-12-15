@@ -478,6 +478,48 @@ pre.codice { display: block; padding: 10px 12px; white-space: pre-wrap; -webkit-
 @media (min-width: 1100px) {
   .recupero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ---------- Computer e iPad in orizzontale: menu a sinistra ---------- */
+@media (min-width: 1000px) {
+  :root { --menu-w: 224px; --sx: 32px; --dx: 32px; --largo: 1240px; }
+  body { padding-left: var(--menu-w); }
+  .tabbar {
+    top: 0; bottom: 0; right: auto; width: var(--menu-w); height: auto;
+    flex-direction: column; gap: 4px;
+    padding: calc(env(safe-area-inset-top) + 20px) 12px 20px calc(env(safe-area-inset-left) + 12px);
+    border-top: 0; border-right: 1px solid var(--linea);
+    background: #0E0E10;
+  }
+  .tabbar::before { content: "LifeOS"; font-size: 23px; font-weight: 800; letter-spacing: -0.025em; color: var(--txt); padding: 4px 12px 20px; }
+  .tab {
+    flex: none; flex-direction: row; justify-content: flex-start; gap: 12px;
+    min-height: 46px; padding: 0 12px; border-radius: 12px;
+    font-size: 15.5px; color: var(--txt2);
+  }
+  .tab-ico svg { width: 22px; height: 22px; }
+  .tab.attiva { background: var(--acc-bg); color: var(--acc); }
+  .testata {
+    padding: calc(env(safe-area-inset-top) + 16px) calc(max(0px, (100% - var(--largo)) / 2) + var(--dx)) 8px calc(max(0px, (100% - var(--largo)) / 2) + var(--sx));
+  }
+  main { max-width: var(--largo); padding-bottom: 56px; }
+  body.con-timer main { padding-bottom: 130px; }
+  .timer { left: calc(var(--menu-w) + 24px); right: 24px; bottom: 24px; }
+  .foglio { left: calc(50% - 340px); width: 680px; }
+  textarea.mono { min-height: 440px; }
+}
+
+/* ---------- Mouse: risposta al passaggio ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled), .chip:hover, .scala button:hover, .stati button:hover,
+  .stepper button:hover, .btn-ok:hover, .rir-reale button:hover, .timer-btn:hover, button.giorno:hover:not(:disabled) { filter: brightness(1.22); }
+  .seg button:not(.on):hover { color: var(--txt); }
+  .btn-icona:hover, .tab:hover:not(.attiva) { background: var(--card); color: var(--txt); }
+  .btn-link:hover { text-decoration: underline; }
+  .check:hover .testo, .lista-riga:hover { color: var(--txt); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--card3); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
 /* iPhone in orizzontale: barra più bassa */
 @media (orientation: landscape) and (max-height: 500px) {
   :root { --tab-h: 48px; }

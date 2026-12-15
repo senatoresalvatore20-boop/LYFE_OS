@@ -39,6 +39,7 @@ app/                  ← l'unica cartella pubblicata (da Netlify)
     report.js, grafici.js, timer.js, backup.js, demo.js, guida.js, util.js
     viste/            ← una pagina per sezione
   data/scheda-2027-a.json
+  data/dieta.txt            piano dieta incluso (entra da solo; se il file cambia, si aggiorna una volta)
   icons/
 test/                 ← test della logica (non pubblicati)
 strumenti/            ← script per versione, icone e server locale

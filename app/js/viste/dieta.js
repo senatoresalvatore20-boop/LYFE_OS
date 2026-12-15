@@ -7,8 +7,9 @@ import {
 import {
   pianoDieta, salvaPianoDieta, eliminaPianoDieta, leggiPiano, dietaInTesto,
   giornoDieta, segnaPasto, notaPasto, sceglieOpzione, aggiungiAcqua, impostaAcqua, salvaExtra,
-  fmtLitri, etichettaOpzione, STATI,
+  fmtLitri, etichettaOpzione, STATI, caricaDietaInclusa,
 } from '../dieta.js';
+import { inDemo } from '../db.js';
 
 export const titolo = 'Dieta';
 let giornoSel = null;
@@ -114,7 +115,8 @@ function cardPiano(piano, gd) {
       <p class="sec piccolo">Incolla il testo della tua dieta (quella del nutrizionista, o scritta da te): LifeOS crea i pasti da spuntare ogni giorno. L'acqua puoi segnarla anche senza piano.</p>
       <div class="spazio"></div>
       <div class="gruppo-btn">
-        <button class="btn btn-acc" data-az="nuovo-piano">${ICONE.incolla} Incolla il piano</button>
+        ${inDemo() ? '' : `<button class="btn btn-acc btn-largo" data-az="piano-incluso">${ICONE.dieta} Rimetti il mio piano</button>`}
+        <button class="btn ${inDemo() ? 'btn-acc' : ''}" data-az="nuovo-piano">${ICONE.incolla} Incolla il piano</button>
         <button class="btn" data-az="importa-file">${ICONE.carica} Da file</button>
       </div>
       <input type="file" id="file-dieta" accept=".txt,.json,text/plain,application/json" hidden>
@@ -293,6 +295,9 @@ export async function mostra(el, app, params = {}) {
       app.ridisegna();
     } else if (az === 'acqua-scrivi') {
       foglioAcqua(app, d, gd.acqua);
+    } else if (az === 'piano-incluso') {
+      if (await caricaDietaInclusa({ forza: true })) { toast('Piano rimesso ✓'); app.ridisegna(); }
+      else toast('Piano non trovato: controlla la connessione e riprova');
     } else if (az === 'nuovo-piano') {
       foglioPiano(app, '', { nuovo: true });
     } else if (az === 'modifica-piano') {

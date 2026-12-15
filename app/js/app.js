@@ -3,6 +3,7 @@
 import { carica } from './store.js';
 import { inDemo } from './db.js';
 import { popolaDemoSeVuoto, esciDemo } from './demo.js';
+import { caricaDietaInclusa } from './dieta.js';
 import { initTimer, sbloccaAudio, schermoAcceso } from './timer.js';
 import { ICONE, $, $$, toast, debounce, esc } from './util.js';
 import { ridisegnaTutti } from './grafici.js';
@@ -173,6 +174,7 @@ async function avvia() {
 
   try {
     await carica();
+    if (!inDemo()) await caricaDietaInclusa();
     await popolaDemoSeVuoto();
   } catch (e) {
     $('#vista').innerHTML = `<div class="card avviso"><div class="avviso-titolo">${ICONE.allerta} Impossibile aprire i dati</div><p class="piccolo">${esc(e.message || e)}</p></div>`;
