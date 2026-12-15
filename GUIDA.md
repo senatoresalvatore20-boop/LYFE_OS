@@ -26,7 +26,7 @@ Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Coman
 - Al primo avvio controlla **Impostazioni › App**: "Aperta dalla Home" deve dire **sì**.
 - Puoi provare l'app con **Impostazioni › Dati demo**. I dati di prova stanno in un archivio separato e si cancellano con "Esci e cancella".
 - **Non cambiare più l'indirizzo** dopo aver iniziato a usarla: i dati sono legati all'indirizzo. Se un giorno cambia, fai un backup prima e importalo nell'app al nuovo indirizzo.
-- Se vedi **"LifeOS non si è avviato"**, hai aperto il file `index.html` direttamente dal computer: apri invece l'indirizzo Netlify (o, sul computer, il server locale descritto nel README).
+- Se vedi **"Questo è solo il file dell'app"**, hai aperto il file `index.html` dal computer: non devi installare niente, apri invece il link Netlify.
 
 ---
 
@@ -273,6 +273,7 @@ La **data di inizio** della scheda si cambia in **Impostazioni › Scheda**.
 ## 7. Limiti di iOS da conoscere
 
 - **Niente vibrazione.** Safari su iPhone non permette alle pagine web di far vibrare il telefono.
+- **Come parte il recupero.** Da solo quando confermi una serie (il numero della serie a destra), oppure col tasto **▶ Avvia recupero** sotto ogni esercizio. Nella barra del timer: **+30"** per allungare, **×** per chiudere.
 - **Suono del timer e tasto silenzioso.** Con il silenzioso attivo il beep non si sente: guarda la barra del timer. Il suono non interrompe la musica.
 - **Timer in background.** Se blocchi lo schermo o cambi app, il timer non suona. Quando torni il tempo è giusto, perché viene ricalcolato. Durante la seduta LifeOS prova a tenere lo schermo acceso; serve un iOS recente.
 - **Apple Salute non è leggibile da una pagina web.** Per questo serve il Comando Rapido, e serve il tocco su "Incolla".

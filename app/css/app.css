@@ -338,6 +338,8 @@ textarea.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace
 .rir-reale button { min-width: 34px; height: 34px; padding: 0 6px; border-radius: 9px; border: 0; background: var(--card2); color: var(--txt2); font-weight: 700; font-size: 14px; }
 .rir-reale button.sel { background: var(--acc); color: var(--acc-scuro); }
 .es-azioni { display: flex; gap: 2px; }
+.btn-recupero { margin-top: 10px; gap: 8px; color: var(--acc); border-color: rgba(255, 90, 31, 0.35); }
+.btn-recupero svg { width: 15px; height: 15px; }
 .es-azioni .btn-link { font-size: 14px; min-height: 36px; color: var(--txt2); }
 .es-note { font-size: 13px; color: var(--txt3); margin-top: 8px; line-height: 1.4; }
 .superset { position: relative; padding-left: 12px; margin-bottom: 10px; break-inside: avoid; }

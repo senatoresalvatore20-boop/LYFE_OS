@@ -25,13 +25,15 @@
         var v = document.getElementById('vista');
         if (!v) return;
         var file = !/^https?:$/.test(location.protocol);
+        var titolo = file ? 'Questo è solo il file dell\'app' : 'LifeOS non si è avviato';
         var testo = file
-          ? '<b>Hai aperto il file direttamente</b>: così il browser blocca LifeOS. ' +
-            'Apri il link pubblicato dell\'app, oppure sul computer avvia <code>python strumenti/server-locale.py</code> e apri <b>http://localhost:8642/app/</b>.'
+          ? 'Aperto così, dal computer, non può partire. <b>Non devi installare niente.</b><br><br>' +
+            'LifeOS si apre dal suo <b>link</b> (quello di Netlify, tipo <b>https://nome.netlify.app</b>): ' +
+            'in Safari su iPhone o iPad, poi Condividi › Aggiungi alla schermata Home.'
           : tipo === 'tempo'
-            ? 'LifeOS ci sta mettendo troppo. Controlla la connessione e ricarica la pagina.'
-            : 'LifeOS non è riuscito a caricare i suoi file. Controlla la connessione e ricarica la pagina.';
-        v.innerHTML = '<div class="card avviso"><div class="avviso-titolo">LifeOS non si è avviato</div><p class="piccolo">' + testo + '</p></div>';
+            ? 'Ci sta mettendo troppo. Controlla la connessione e ricarica la pagina.'
+            : 'Non è riuscito a caricare i suoi file. Controlla la connessione e ricarica la pagina.';
+        v.innerHTML = '<div class="card avviso"><div class="avviso-titolo">' + titolo + '</div><p class="piccolo">' + testo + '</p></div>';
       }
       window.__lifeosProblema = problema;
       if (!/^https?:$/.test(location.protocol)) document.addEventListener('DOMContentLoaded', function () { problema('file'); });
