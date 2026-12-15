@@ -1,4 +1,5 @@
 # Pubblica su GitHub Pages SOLO la cartella app/: test, strumenti, materiale e backup restano fuori.
+# Copia app/ nel ramo gh-pages, che GitHub Pages pubblica così com'è.
 # Parte da solo a ogni push su main che tocca app/ (o questo file),
 # oppure a mano da GitHub: scheda Actions › "Pubblica LifeOS" › Run workflow.
 
@@ -13,9 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -24,21 +23,13 @@ concurrency:
 jobs:
   pubblica:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Scarica il codice
         uses: actions/checkout@v5
-
-      - name: Prepara Pages
-        uses: actions/configure-pages@v5
-
-      - name: Impacchetta solo app/
-        uses: actions/upload-pages-artifact@v4
         with:
-          path: app
+          fetch-depth: 0
 
-      - name: Pubblica
-        id: deploy
-        uses: actions/deploy-pages@v4
+      - name: Copia app/ nel ramo gh-pages
+        run: |
+          git subtree split --prefix app -b pubblicazione
+          git push --force origin pubblicazione:gh-pages

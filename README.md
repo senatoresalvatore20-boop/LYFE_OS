@@ -44,7 +44,7 @@ app/                  ← l'unica cartella pubblicata (da GitHub Pages)
   icons/
 test/                 ← test della logica (non pubblicati)
 strumenti/            ← script per versione, icone e server locale
-.github/workflows/pages.yml  ← pubblica solo app/ su GitHub Pages a ogni push
+.github/workflows/pages.yml  ← a ogni push copia app/ nel ramo gh-pages (pubblicato da GitHub Pages)
 netlify.toml          ← vecchio sito Netlify (da togliere quando Netlify è staccato)
 ```
 
@@ -90,7 +90,7 @@ Poi apri nel browser:
    git push
    ```
 
-5. GitHub vede il `push` e pubblica `app/` da solo in 1–2 minuti (su GitHub, scheda **Actions**: "Pubblica LifeOS" diventa verde).
+5. GitHub vede il `push` e pubblica `app/` da solo in 1–2 minuti (su GitHub, scheda **Actions**: "Pubblica LifeOS" e poi "pages build and deployment" diventano verdi).
 6. Sull'iPhone compare **"Nuova versione pronta" › Aggiorna**. I dati non vengono toccati.
 
 Se cambia il formato dei dati salvati, alza `SCHEMA_DATI` in `js/store.js` e aggiungi una funzione in `MIGRAZIONI`. La stessa migrazione viene applicata anche ai backup vecchi quando si importano.
@@ -118,11 +118,19 @@ GitHub conserva il codice e lo pubblica a un indirizzo `https://NOMEUTENTE.githu
    - Se è il primo `push` del computer si apre una finestra di accesso: scegli **Sign in with your browser** e autorizza.
    - I commit sono firmati "LifeOS", senza la tua email.
 
-### 2. Accendere GitHub Pages
+### 2. GitHub Pages
 
-1. Sul repository: **Settings** › **Pages**.
-2. In **Build and deployment** › **Source** scegli **GitHub Actions**. Non serve altro: il file `.github/workflows/pages.yml` fa il resto.
-3. Dopo il primo `push` (scheda **Actions**, "Pubblica LifeOS" verde) l'app è all'indirizzo `https://NOMEUTENTE.github.io/LYFE_OS/`. Non rinominare più il repository: i dati restano legati all'indirizzo.
+L'app si pubblica dal ramo `gh-pages`, che contiene solo la cartella `app/`. Il file `.github/workflows/pages.yml` lo aggiorna da solo a ogni `push` su `main`. Il file `app/.nojekyll` dice a GitHub di pubblicare i file così come sono.
+
+1. La prima volta il ramo si crea dal computer:
+
+   ```powershell
+   git subtree split --prefix app -b pubblicazione
+   git push origin pubblicazione:gh-pages
+   ```
+
+2. Se dopo un paio di minuti l'indirizzo dà ancora 404: **Settings** › **Pages** › **Source**: **Deploy from a branch** › `gh-pages` / `(root)` › **Save**.
+3. L'app è all'indirizzo `https://NOMEUTENTE.github.io/LYFE_OS/`. Non rinominare più il repository: i dati restano legati all'indirizzo.
 4. Apri l'indirizzo in **Safari** su iPhone e iPad e aggiungi l'app alla Home ([GUIDA.md](GUIDA.md), sezione 1).
 
 Da qui in poi ogni `git push` ripubblica l'app da solo.
