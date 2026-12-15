@@ -211,6 +211,7 @@ export const ICONE = {
   condividi: svg('<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M6.5 11H5.5v9.5h13V11h-1"/>'),
   incolla: svg('<rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/>'),
   timer: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.8h4"/>'),
+  play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
   cestino: svg('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
   aggiorna: svg('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/>'),
   scarica: svg('<path d="M12 3.5v11M8 10.5l4 4 4-4M5 19.5h14"/>'),

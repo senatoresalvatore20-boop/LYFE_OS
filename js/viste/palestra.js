@@ -12,7 +12,7 @@ import {
   suggerimento, proposta, serieOk, fmtSerie, incremento, conteggioSerie, puntiEsercizio, CON_KG,
 } from '../progressione.js';
 import { autoregolazione, MESSAGGI_AVVISO } from '../calcoli.js';
-import { avviaTimer, fermaTimer, schermoAcceso } from '../timer.js';
+import { avviaTimer, fermaTimer, schermoAcceso, sbloccaAudio } from '../timer.js';
 import { disegna } from '../grafici.js';
 
 export const titolo = 'Palestra';
@@ -153,6 +153,7 @@ function cardEsercizio(sch, def, slot, sed) {
     <div class="es-ultima">${ult ? `Ultima volta (${fmtGM(ult.seduta.data)}): <b>${esc(fmtSerie(v, serieOk(ult.voce), slot.rip))}</b>${ult.voce.rirReale != null ? ` · RIR ${ult.voce.rirReale}` : ''}` : '<span class="ter">Ultima volta: —</span>'}</div>
     <div class="sugg ${sugg.tipo}">${iconaSugg}<span>${esc(sugg.testo)}</span></div>
     <div class="serie-tab">${intest}${serieHtml}</div>
+    <button class="btn btn-piccolo btn-largo btn-recupero" data-az="play-rec">${ICONE.play} Avvia recupero · ${fmtRec(recuperoDi(def, slot))}</button>
     <div class="es-piede">
       ${rirBox}
       <div class="es-azioni">
@@ -554,6 +555,11 @@ export async function mostra(el, app, params = {}) {
       avviaRecupero(schSed, def, slot, sed, i);
       return;
     }
+    if (az === 'play-rec') {
+      sbloccaAudio();
+      avviaRecupero(schSed, def, slot, sed, serieOk(voce).length - 1, true);
+      return;
+    }
     if (az === 'rir') {
       const r = Number(b.dataset.v);
       voce.rirReale = voce.rirReale === r ? null : r;
@@ -579,17 +585,26 @@ export async function mostra(el, app, params = {}) {
   };
 }
 
-/** Timer dopo una serie confermata (con la logica dei superset). */
-function avviaRecupero(sch, def, slot, sed, i) {
+/** Recupero dopo questo esercizio: nel superset, 45-60" prima del secondo esercizio. */
+function recuperoDi(def, slot) {
+  if (!slot.superset) return slot.rec;
+  const grp = def.esercizi.filter(e => e.superset === slot.superset);
+  return grp.indexOf(slot) < grp.length - 1 ? [45, 60] : slot.rec;
+}
+
+/**
+ * Timer dopo una serie confermata (con la logica dei superset).
+ * manuale: avviato col tasto ▶, parte sempre (anche dopo l'ultima serie).
+ */
+function avviaRecupero(sch, def, slot, sed, i, manuale = false) {
   const nome = s => variante(s, sed.esercizi[s.cod].varId).breve;
   const voce = sed.esercizi[slot.cod];
-  let rec = slot.rec;
+  const rec = recuperoDi(def, slot);
   let prossimo = '';
   if (slot.superset) {
     const grp = def.esercizi.filter(e => e.superset === slot.superset);
     const idx = grp.indexOf(slot);
     if (idx < grp.length - 1) {
-      rec = [45, 60];
       prossimo = `${grp[idx + 1].cod} ${nome(grp[idx + 1])}`;
     } else if (i + 1 < righeSerie(sed.esercizi[grp[0].cod])) {
       prossimo = `${grp[0].cod} ${nome(grp[0])} · serie ${i + 2}`;
@@ -601,8 +616,8 @@ function avviaRecupero(sch, def, slot, sed, i) {
     // prossimo esercizio non ancora completato
     const idx = def.esercizi.indexOf(slot);
     const nx = def.esercizi.slice(idx + 1).find(e => serieOk(sed.esercizi[e.cod]).length < (sed.esercizi[e.cod].previste || 0));
-    if (!nx) { fermaTimer(); toast('Ultima serie fatta 💪'); return; }
-    prossimo = `${nx.cod} ${nome(nx)}`;
+    if (nx) prossimo = `${nx.cod} ${nome(nx)}`;
+    else if (!manuale) { fermaTimer(); toast('Ultima serie fatta 💪'); return; }
   }
   avviaTimer({ min: rec[0], max: rec[1], titolo: `${slot.cod} ${nome(slot)}`, prossimo });
 }
