@@ -1,0 +1,296 @@
+{
+  "formato": "lifeos-scheda",
+  "formatoVersione": 1,
+  "id": "2027-01-blocco-a",
+  "revisione": 1,
+  "nome": "Scheda pesi · gennaio–febbraio 2027",
+  "descrizione": "Rientro (sett. 1-3), Blocco A (sett. 4-7), scarico (sett. 8). Martedì seduta A, sabato seduta B. Circa 75-80' a seduta.",
+  "dataInizio": "2027-01-04",
+  "settimaneTrovaCarichi": [1],
+  "settimaneScarico": [8],
+  "settimanaRiferimentoScarico": 7,
+  "settimane": [
+    { "n": 1, "fase": "Rientro", "breve": "2 serie, RIR 4", "indicazioni": "2 serie per esercizio, RIR 4, pliometria dimezzata e con altezze basse. Serve a trovare i carichi: parti con pesi che ritieni facili e sali di serie in serie." },
+    { "n": 2, "fase": "Rientro", "breve": "3 serie (forza 3), RIR 3", "indicazioni": "3 serie (la forza resta a 3), RIR 3, pliometria piena con altezze moderate." },
+    { "n": 3, "fase": "Rientro", "breve": "serie piene, RIR 2-3", "indicazioni": "Serie piene, RIR 2-3. Ultima settimana di adattamento." },
+    { "n": 4, "fase": "Blocco A", "breve": "scheda piena", "indicazioni": "Scheda piena. Doppia progressione." },
+    { "n": 5, "fase": "Blocco A", "breve": "scheda piena", "indicazioni": "Scheda piena. Doppia progressione." },
+    { "n": 6, "fase": "Blocco A", "breve": "scheda piena", "indicazioni": "Scheda piena. Doppia progressione." },
+    { "n": 7, "fase": "Blocco A", "breve": "scheda piena", "indicazioni": "Scheda piena. Doppia progressione. Annota i carichi migliori: la settimana 8 li riusa." },
+    { "n": 8, "fase": "Scarico", "breve": "serie dimezzate, RIR 4", "indicazioni": "Serie dimezzate, stessi carichi della settimana 7, RIR 4, pliometria dimezzata." }
+  ],
+  "riscaldamento": [
+    "Cyclette, corda o skip leggero: 3'",
+    "Cat-cow ×8, world's greatest stretch ×4 per lato",
+    "Mobilità anche 90/90 ×6 per lato, ankle rocks ×10 per lato",
+    "Rotazioni toraciche da quadrupedia ×8 per lato",
+    "Band pull-apart ×15, push-up scapolari ×10",
+    "Pogo jumps 2×15\" + 2 serie leggere di avvicinamento sul primo esercizio di forza"
+  ],
+  "defaticamento": [
+    "Flessori dell'anca",
+    "Pettorali",
+    "Dorsali",
+    "Ischiocrurali",
+    "Polpacci"
+  ],
+  "defaticamentoNota": "5-10' di stretching statico, 30-45\" per posizione, a fine seduta o prima di dormire.",
+  "promemoria": [
+    "Recuperi: pliometria 60-90\", forza 2-3', ipertrofia 60-90\".",
+    "Serie singole su pliometria e forza. Superset solo dove indicato (stabilità, braccia, polpacci e addome), con 45-60\" tra i due esercizi. Se sei di fretta puoi alternare panca e trazioni.",
+    "Mercoledì: finché sei in deficit salta la corsa; altrimenti solo Z2 facile 25-35'.",
+    "Sparring più duro o torneo in settimana: il sabato prima taglia di un terzo le serie delle gambe.",
+    "Dolore articolare (non semplice fatica): fermati e sostituisci l'esercizio. Se dura più di 1-2 settimane, medico o fisioterapista.",
+    "Seduta saltata: non si recupera, si riprende dalla successiva.",
+    "Poco tempo: taglia prima l'ultimo blocco di ipertrofia (F/G), mai il riscaldamento o la forza.",
+    "Stessa tecnica e stessa profondità per lo stesso esercizio, altrimenti i numeri non sono confrontabili.",
+    "Prime 3 settimane: niente lavoro extra per le gambe nei giorni di kick."
+  ],
+  "sedute": [
+    {
+      "id": "A",
+      "nome": "Seduta A",
+      "giorno": "Martedì",
+      "focus": "Potenza e forza della parte superiore, gambe leggere",
+      "esercizi": [
+        {
+          "cod": "A1", "gruppo": "Pliometria", "prog": false,
+          "rip": { "min": 4, "max": 4, "unita": "rip", "lato": true },
+          "serie": [2, 4, 4, 4, 4, 4, 4, 2], "rir": null, "rec": [60, 90],
+          "note": "Palla 3-5 kg. Parte dall'anca, massima velocità. Serie singole.",
+          "varianti": [
+            { "id": "lancio-rotazionale-palla-medica", "nome": "Lancio rotazionale palla medica al muro", "breve": "Lancio rotazionale", "carico": "palla", "inc": 1, "muscolo": "Potenza" }
+          ]
+        },
+        {
+          "cod": "A2", "gruppo": "Pliometria", "prog": false,
+          "rip": { "min": 4, "max": 4, "unita": "rip", "lato": false },
+          "serie": [2, 4, 4, 4, 4, 4, 4, 2], "rir": null, "rec": [60, 90],
+          "note": "Esplosivo: la qualità conta più della fatica.",
+          "varianti": [
+            { "id": "chest-pass-palla-medica", "nome": "Chest pass palla medica", "breve": "Chest pass", "carico": "palla", "inc": 1, "muscolo": "Potenza" },
+            { "id": "push-up-pliometrico", "nome": "Push-up pliometrico", "breve": "Push-up plio", "carico": "nessuno", "inc": 0, "muscolo": "Potenza" }
+          ]
+        },
+        {
+          "cod": "B1", "gruppo": "Stabilità", "prog": true, "superset": "B",
+          "rip": { "min": 8, "max": 8, "unita": "rip", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "3", "3", "3", "3", "3", "4"], "rec": [60, 60],
+          "note": "Gluteo contratto, busto fermo. Superset con B2 (45-60\" tra i due).",
+          "varianti": [
+            { "id": "landmine-press-mezzo-inginocchio", "nome": "Landmine press mezzo-inginocchio", "breve": "Landmine press", "carico": "bilanciere", "inc": 2.5, "muscolo": "Spalle" }
+          ]
+        },
+        {
+          "cod": "B2", "gruppo": "Stabilità", "prog": false, "superset": "B",
+          "rip": { "min": 8, "max": 8, "unita": "rip", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": null, "rec": [60, 60],
+          "note": "Lento, zona lombare sempre a terra.",
+          "varianti": [
+            { "id": "dead-bug", "nome": "Dead bug", "breve": "Dead bug", "carico": "nessuno", "inc": 0, "muscolo": "Core" }
+          ]
+        },
+        {
+          "cod": "C1", "gruppo": "Forza", "prog": true,
+          "rip": { "min": 4, "max": 6, "unita": "rip", "lato": false },
+          "serie": [2, 3, 4, 4, 4, 4, 4, 2], "rir": ["4", "3", "2-3", "2", "2", "2", "2", "4"], "rec": [120, 180],
+          "note": "Scapole addotte, piedi ben piantati. Se sei di fretta, alterna con C2.",
+          "varianti": [
+            { "id": "panca-piana-bilanciere", "nome": "Panca piana bilanciere", "breve": "Panca", "carico": "bilanciere", "inc": 2.5, "muscolo": "Petto" }
+          ]
+        },
+        {
+          "cod": "C2", "gruppo": "Forza", "prog": true,
+          "rip": { "min": 4, "max": 6, "unita": "rip", "lato": false },
+          "serie": [2, 3, 4, 4, 4, 4, 4, 2], "rir": ["4", "3", "2-3", "2", "2", "2", "2", "4"], "rec": [120, 180],
+          "note": "Escursione completa, niente slanci. Zavorra se ne fai più di 10 pulite.",
+          "varianti": [
+            { "id": "trazioni", "nome": "Trazioni (zavorrate se >10)", "breve": "Trazioni", "carico": "corpo", "inc": 2.5, "muscolo": "Dorso" }
+          ]
+        },
+        {
+          "cod": "D", "gruppo": "Forza", "prog": true,
+          "rip": { "min": 3, "max": 4, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "3", "3", "3", "3", "3", "4"], "rec": [120, 180],
+          "note": "Salita esplosiva, poca fase eccentrica: le gambe devono restare fresche per la kick di mercoledì.",
+          "varianti": [
+            { "id": "trap-bar-deadlift", "nome": "Trap bar deadlift", "breve": "Trap bar", "carico": "bilanciere", "inc": 5, "muscolo": "Posteriori" },
+            { "id": "stacco-da-terra", "nome": "Stacco da terra classico", "breve": "Stacco", "carico": "bilanciere", "inc": 5, "muscolo": "Posteriori" }
+          ]
+        },
+        {
+          "cod": "E1", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 8, "max": 12, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "1-2", "1-2", "1-2", "1-2", "4"], "rec": [90, 90],
+          "note": "Schiena appoggiata, non inarcare.",
+          "varianti": [
+            { "id": "military-press-manubri-seduto", "nome": "Military press manubri seduto", "breve": "Military", "carico": "manubri", "inc": 2, "muscolo": "Spalle" }
+          ]
+        },
+        {
+          "cod": "E2", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 8, "max": 12, "unita": "rip", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "1-2", "1-2", "1-2", "1-2", "4"], "rec": [90, 90],
+          "note": "Pausa di 1\" con il manubrio in alto.",
+          "varianti": [
+            { "id": "rematore-manubrio-1-braccio", "nome": "Rematore manubrio 1 braccio", "breve": "Rematore 1 braccio", "carico": "manubri", "inc": 2, "muscolo": "Dorso" }
+          ]
+        },
+        {
+          "cod": "F1", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 12, "max": 20, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "0-1", "0-1", "0-1", "0-1", "4"], "rec": [60, 60],
+          "note": "Senza slancio, gomito poco flesso.",
+          "varianti": [
+            { "id": "alzate-laterali", "nome": "Alzate laterali", "breve": "Alzate laterali", "carico": "manubri", "inc": 2, "muscolo": "Spalle" }
+          ]
+        },
+        {
+          "cod": "F2a", "gruppo": "Ipertrofia", "prog": true, "superset": "F2",
+          "rip": { "min": 10, "max": 15, "unita": "rip", "lato": false },
+          "serie": [2, 2, 2, 2, 2, 2, 2, 1], "rir": ["4", "3", "2-3", "1", "1", "1", "1", "4"], "rec": [60, 60],
+          "note": "Superset con F2b (45-60\" tra i due). Eccentrica controllata.",
+          "varianti": [
+            { "id": "curl-manubri", "nome": "Curl manubri", "breve": "Curl", "carico": "manubri", "inc": 2, "muscolo": "Braccia" }
+          ]
+        },
+        {
+          "cod": "F2b", "gruppo": "Ipertrofia", "prog": true, "superset": "F2",
+          "rip": { "min": 10, "max": 15, "unita": "rip", "lato": false },
+          "serie": [2, 2, 2, 2, 2, 2, 2, 1], "rir": ["4", "3", "2-3", "1", "1", "1", "1", "4"], "rec": [60, 60],
+          "note": "Eccentrica controllata.",
+          "varianti": [
+            { "id": "french-press-manubrio", "nome": "French press manubrio", "breve": "French press", "carico": "manubri", "inc": 2, "muscolo": "Braccia" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "nome": "Seduta B",
+      "giorno": "Sabato",
+      "focus": "Potenza e forza degli arti inferiori",
+      "esercizi": [
+        {
+          "cod": "A1", "gruppo": "Pliometria", "prog": false,
+          "rip": { "min": 3, "max": 3, "unita": "rip", "lato": false },
+          "serie": [2, 4, 4, 4, 4, 4, 4, 2], "rir": null, "rec": [90, 90],
+          "note": "Scendi camminando, atterraggio morbido. Segna l'altezza del box.",
+          "varianti": [
+            { "id": "box-jump", "nome": "Box jump", "breve": "Box jump", "carico": "altezza", "inc": 5, "muscolo": "Potenza", "gambe": true }
+          ]
+        },
+        {
+          "cod": "A2", "gruppo": "Pliometria", "prog": false,
+          "rip": { "min": 3, "max": 3, "unita": "rip", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": null, "rec": [60, 90],
+          "note": "Tieni l'atterraggio per 2\".",
+          "varianti": [
+            { "id": "lateral-bound", "nome": "Balzi laterali (lateral bound)", "breve": "Lateral bound", "carico": "nessuno", "inc": 0, "muscolo": "Potenza", "gambe": true }
+          ]
+        },
+        {
+          "cod": "A3", "gruppo": "Pliometria", "prog": false,
+          "rip": { "min": 8, "max": 8, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": null, "rec": [60, 90],
+          "note": "Spinta d'anca, non è uno squat. Esplosivo.",
+          "varianti": [
+            { "id": "kettlebell-swing", "nome": "Kettlebell swing", "breve": "KB swing", "carico": "kettlebell", "inc": 4, "muscolo": "Potenza", "gambe": true }
+          ]
+        },
+        {
+          "cod": "B1", "gruppo": "Stabilità", "prog": true, "superset": "B",
+          "rip": { "min": 6, "max": 6, "unita": "rip", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "3", "3", "3", "3", "3", "4"], "rec": [60, 60],
+          "note": "Bacino parallelo al pavimento. Superset con B2 (45-60\").",
+          "varianti": [
+            { "id": "stacco-rumeno-1-gamba-kb", "nome": "Stacco rumeno 1 gamba con KB", "breve": "Stacco 1 gamba KB", "carico": "kettlebell", "inc": 4, "muscolo": "Posteriori" }
+          ]
+        },
+        {
+          "cod": "B2", "gruppo": "Stabilità", "prog": true, "superset": "B",
+          "rip": { "min": 20, "max": 20, "unita": "m", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": null, "rec": [60, 60],
+          "note": "Busto verticale, non inclinarti. Un solo kettlebell pesante.",
+          "varianti": [
+            { "id": "suitcase-carry", "nome": "Suitcase carry", "breve": "Suitcase carry", "carico": "kettlebell", "inc": 4, "muscolo": "Core" }
+          ]
+        },
+        {
+          "cod": "C", "gruppo": "Forza", "prog": true,
+          "rip": { "min": 4, "max": 6, "unita": "rip", "lato": false },
+          "serie": [2, 3, 4, 4, 4, 4, 4, 2], "rir": ["4", "3", "2-3", "2", "2", "2", "2", "4"], "rec": [120, 180],
+          "note": "Profondità sempre uguale, risalita veloce.",
+          "varianti": [
+            { "id": "back-squat", "nome": "Back squat", "breve": "Squat", "carico": "bilanciere", "inc": 5, "muscolo": "Quadricipiti" }
+          ]
+        },
+        {
+          "cod": "D", "gruppo": "Forza", "prog": true,
+          "rip": { "min": 6, "max": 8, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "2", "2", "2", "2", "4"], "rec": [120, 120],
+          "note": "Panca a 30°. Controlla la discesa.",
+          "varianti": [
+            { "id": "panca-inclinata-manubri", "nome": "Panca inclinata manubri (30°)", "breve": "Panca inclinata", "carico": "manubri", "inc": 2, "muscolo": "Petto" }
+          ]
+        },
+        {
+          "cod": "E1", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 8, "max": 10, "unita": "rip", "lato": false },
+          "serie": [2, 2, 2, 2, 2, 2, 2, 1], "rir": ["4", "3", "2-3", "2", "2", "2", "2", "4"], "rec": [90, 90],
+          "note": "Eccentrica in 3\", schiena neutra.",
+          "varianti": [
+            { "id": "stacco-rumeno-bilanciere", "nome": "Stacco rumeno bilanciere", "breve": "Stacco rumeno", "carico": "bilanciere", "inc": 5, "muscolo": "Posteriori" }
+          ]
+        },
+        {
+          "cod": "E2", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 10, "max": 12, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "1-2", "1-2", "1-2", "1-2", "4"], "rec": [90, 90],
+          "note": "Petto alto, scapole addotte.",
+          "varianti": [
+            { "id": "trx-row", "nome": "TRX row", "breve": "TRX row", "carico": "nessuno", "inc": 0, "muscolo": "Dorso" },
+            { "id": "rematore-bilanciere", "nome": "Rematore bilanciere", "breve": "Rematore bilanciere", "carico": "bilanciere", "inc": 2.5, "muscolo": "Dorso" }
+          ]
+        },
+        {
+          "cod": "F1", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 8, "max": 10, "unita": "rip", "lato": true },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "1-2", "1-2", "1-2", "1-2", "4"], "rec": [90, 90],
+          "note": "Busto un po' inclinato in avanti per più glutei.",
+          "varianti": [
+            { "id": "bulgarian-split-squat-manubri", "nome": "Bulgarian split squat manubri", "breve": "Bulgarian", "carico": "manubri", "inc": 2, "muscolo": "Quadricipiti" }
+          ]
+        },
+        {
+          "cod": "F2", "gruppo": "Ipertrofia", "prog": true,
+          "rip": { "min": 8, "max": 12, "unita": "rip", "lato": false },
+          "serie": [2, 3, 3, 3, 3, 3, 3, 2], "rir": ["4", "3", "2-3", "1-2", "1-2", "1-2", "1-2", "4"], "rec": [90, 90],
+          "note": "Spalle basse, busto leggermente in avanti. Zavorra se serve.",
+          "varianti": [
+            { "id": "dip", "nome": "Dip (zavorrati se serve)", "breve": "Dip", "carico": "corpo", "inc": 2.5, "muscolo": "Petto" }
+          ]
+        },
+        {
+          "cod": "G1", "gruppo": "Ipertrofia", "prog": true, "superset": "G",
+          "rip": { "min": 10, "max": 15, "unita": "rip", "lato": true },
+          "serie": [2, 2, 2, 2, 2, 2, 2, 1], "rir": ["4", "3", "2-3", "1", "1", "1", "1", "4"], "rec": [60, 60],
+          "note": "Pausa di 2\" in allungamento. Superset con G2 (45-60\"). Kg = manubrio in mano.",
+          "varianti": [
+            { "id": "calf-raise-1-gamba", "nome": "Calf raise 1 gamba", "breve": "Calf raise", "carico": "corpo", "inc": 2, "muscolo": "Polpacci" }
+          ]
+        },
+        {
+          "cod": "G2", "gruppo": "Ipertrofia", "prog": true, "superset": "G",
+          "rip": { "min": 8, "max": 12, "unita": "rip", "lato": false },
+          "serie": [2, 2, 2, 2, 2, 2, 2, 1], "rir": ["4", "3", "2-3", "1", "1", "1", "1", "4"], "rec": [60, 60],
+          "note": "Senza slancio.",
+          "varianti": [
+            { "id": "hanging-leg-raise", "nome": "Hanging leg raise", "breve": "Leg raise", "carico": "nessuno", "inc": 0, "muscolo": "Core" },
+            { "id": "ab-wheel", "nome": "Ab wheel", "breve": "Ab wheel", "carico": "nessuno", "inc": 0, "muscolo": "Core" }
+          ]
+        }
+      ]
+    }
+  ]
+}

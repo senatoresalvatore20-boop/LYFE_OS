@@ -1,0 +1,11 @@
+# Dati personali: non devono MAI finire su GitHub
+materiale/
+backup/
+
+# Impostazioni locali di Claude Code
+.claude/
+
+# File di sistema
+Thumbs.db
+desktop.ini
+.DS_Store
