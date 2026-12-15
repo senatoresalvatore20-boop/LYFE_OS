@@ -246,6 +246,7 @@ function foglioImport(app, info, dati) {
     <div class="lista-riga"><span>Pesate</span><b>${a.pesate}</b></div>
     <div class="lista-riga"><span>Check-in</span><b>${a.checkin}</b></div>
     <div class="lista-riga"><span>Giorni con dati Salute</span><b>${a.salute}</b></div>
+    <div class="lista-riga"><span>Giorni con dieta e acqua</span><b>${a.dieta}${a.pianoDieta ? ' · con piano' : ''}</b></div>
     <div class="lista-riga"><span>Misure circonferenze</span><b>${a.circonferenze}</b></div>
     <div class="lista-riga"><span>Periodo</span><b>${a.da ? `${fmtGMA(a.da)} → ${fmtGMA(a.a)}` : '—'}</b></div>
     <div class="spazio"></div>

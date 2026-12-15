@@ -17,7 +17,28 @@
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/app.css">
-  <script type="module" src="js/app.js"></script>
+  <script>
+    // Se l'app non parte, spiega cosa fare invece di restare su "Caricamento…"
+    (function () {
+      function problema(tipo) {
+        if (window.__lifeosAvviato) return;
+        var v = document.getElementById('vista');
+        if (!v) return;
+        var file = !/^https?:$/.test(location.protocol);
+        var testo = file
+          ? '<b>Hai aperto il file direttamente</b>: così il browser blocca LifeOS. ' +
+            'Apri il link pubblicato dell\'app, oppure sul computer avvia <code>python strumenti/server-locale.py</code> e apri <b>http://localhost:8642/app/</b>.'
+          : tipo === 'tempo'
+            ? 'LifeOS ci sta mettendo troppo. Controlla la connessione e ricarica la pagina.'
+            : 'LifeOS non è riuscito a caricare i suoi file. Controlla la connessione e ricarica la pagina.';
+        v.innerHTML = '<div class="card avviso"><div class="avviso-titolo">LifeOS non si è avviato</div><p class="piccolo">' + testo + '</p></div>';
+      }
+      window.__lifeosProblema = problema;
+      if (!/^https?:$/.test(location.protocol)) document.addEventListener('DOMContentLoaded', function () { problema('file'); });
+      setTimeout(function () { problema('tempo'); }, 12000);
+    })();
+  </script>
+  <script type="module" src="js/app.js" onerror="window.__lifeosProblema('modulo')"></script>
 </head>
 <body>
   <div id="banner"></div>
@@ -37,6 +58,7 @@
   <nav class="tabbar" aria-label="Sezioni">
     <button class="tab" data-vista="oggi"><span class="tab-ico"></span><span>Oggi</span></button>
     <button class="tab" data-vista="palestra"><span class="tab-ico"></span><span>Palestra</span></button>
+    <button class="tab" data-vista="dieta"><span class="tab-ico"></span><span>Dieta</span></button>
     <button class="tab" data-vista="corpo"><span class="tab-ico"></span><span>Corpo</span></button>
     <button class="tab" data-vista="salute"><span class="tab-ico"></span><span>Salute</span></button>
     <button class="tab" data-vista="report"><span class="tab-ico"></span><span>Report</span></button>

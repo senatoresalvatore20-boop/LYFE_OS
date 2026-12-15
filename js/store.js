@@ -296,6 +296,11 @@ export async function unisci(dati) {
       incrementi: { ...(metaImp.valore.incrementi || {}), ...(loc.incrementi || {}) } };
     scrivi.meta.push({ chiave: 'impostazioni', valore: imp });
   }
+  // Piano dieta: vince il più recente
+  const metaDieta = (dati.meta || []).find(m => m.chiave === 'pianoDieta');
+  if (metaDieta?.valore && (metaDieta.valore.agg || 0) > (S.meta.pianoDieta?.agg || 0)) {
+    scrivi.meta.push({ chiave: 'pianoDieta', valore: metaDieta.valore });
+  }
   const metaBk = (dati.meta || []).find(m => m.chiave === 'ultimoBackup');
   if (metaBk && (metaBk.valore || 0) > (S.meta.ultimoBackup || 0)) {
     scrivi.meta.push({ chiave: 'ultimoBackup', valore: metaBk.valore });

@@ -3,7 +3,7 @@
 // quando cambia VERSIONE: la nuova versione si scarica in background e si attiva
 // solo quando tocchi "Aggiorna". I dati (IndexedDB) non passano mai da qui.
 
-const VERSIONE = '1.0.0'; // deve essere uguale a js/versione.js
+const VERSIONE = '1.1.0'; // deve essere uguale a js/versione.js
 const CACHE = 'lifeos-' + VERSIONE;
 
 const FILE = [
@@ -26,8 +26,10 @@ const FILE = [
   'js/demo.js',
   'js/timer.js',
   'js/guida.js',
+  'js/dieta.js',
   'js/viste/oggi.js',
   'js/viste/palestra.js',
+  'js/viste/dieta.js',
   'js/viste/corpo.js',
   'js/viste/salute.js',
   'js/viste/report.js',
