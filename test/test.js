@@ -8,7 +8,7 @@ import { settimanaDi, prescrizione, sedutaDef } from '../app/js/scheda.js';
 import { suggerimento, e1rm, fmtSerie } from '../app/js/progressione.js';
 import { autoregolazione, segnaliDel } from '../app/js/calcoli.js';
 import { generaReport, SEZIONI } from '../app/js/report.js';
-import { parseDietaTesto, dietaInTesto, leggiPiano, riepilogoDieta, giornoDieta, impronta } from '../app/js/dieta.js';
+import { parseDietaTesto, dietaInTesto, leggiPiano, riepilogoDieta, giornoDieta, impronta, vociSpesa, listaSpesa, fmtQuantita } from '../app/js/dieta.js';
 
 const log = document.getElementById('log');
 let ok = 0, ko = 0;
@@ -279,6 +279,23 @@ verifica('data/dieta.txt si legge senza avvisi', !!incl.piano && incl.avvisi.len
 verifica('7 giorni, ognuno col suo tipo di giornata', incl.piano?.schemi.length === 7 && incl.piano.settimana.every((id, i) => id === incl.piano.schemi[i].id), JSON.stringify(incl.piano?.settimana));
 verifica('acqua 3,5 L, lunedì 5 pasti, domenica 3', incl.piano?.acquaObiettivoMl === 3500 && incl.piano.schemi[0].pasti.length === 5 && incl.piano.schemi[6].pasti.length === 3);
 verifica('impronta: uguale con a capo Windows, diversa se cambia il testo', impronta(testoIncl) === impronta(testoIncl.replace(/\n/g, '\r\n')) && impronta(testoIncl) !== impronta(testoIncl + 'x'));
+
+sezione('Lista della spesa');
+const vToast = vociSpesa('Toast: pancarrè 120 g, sottilette light 30 g, prosciutto cotto 60 g');
+verifica('"Toast: a 120 g, b 30 g, c 60 g" → 3 alimenti', vToast.length === 3 && vToast[0].nome === 'pancarrè' && vToast[0].q === 120 && vToast[0].u === 'g' && vToast[2].nome === 'prosciutto cotto', JSON.stringify(vToast));
+const vUovo = vociSpesa('Uovo sodo: 1');
+verifica('"Uovo sodo: 1" → 1 pz', vUovo.length === 1 && vUovo[0].nome === 'Uovo sodo' && vUovo[0].q === 1 && vUovo[0].u === 'pz', JSON.stringify(vUovo));
+const vOlio = vociSpesa('Olio extra vergine di oliva 14 cucchiaini e ½');
+verifica('"14 cucchiaini e ½" → 14,5 cucchiaini', vOlio[0].q === 14.5 && vOlio[0].u === 'cucchiaini', JSON.stringify(vOlio));
+const vRiso = vociSpesa('Riso in bianco 40 g (in alternativa pane integrale 60 g)');
+verifica('la parentesi non entra nella spesa', vRiso.length === 1 && vRiso[0].nome === 'Riso in bianco' && vRiso[0].q === 40, JSON.stringify(vRiso));
+verifica('quantità davanti: "170 g yogurt greco"', vociSpesa('170 g yogurt greco')[0].nome === 'yogurt greco' && vociSpesa('170 g yogurt greco')[0].q === 170);
+const spesa = listaSpesa(incl.piano);
+const trova = n => spesa.find(x => x.chiave === n);
+verifica('banane: 6 volte, 900 g a settimana', trova('banane')?.volte === 6 && trova('banane')?.q.g === 900, JSON.stringify(trova('banane')));
+verifica('olio: 51,5 cucchiaini (5+7+7+6+6+6+14½)', trova('olio extra vergine di oliva')?.q.cucchiaini === 51.5, JSON.stringify(trova('olio extra vergine di oliva')));
+verifica('pasta di semola 150 g (pasta al pomodoro + pasta e ceci), pancarrè 360 g', trova('pasta di semola')?.q.g === 150 && trova('pancarrè')?.q.g === 360);
+verifica('quantità scritte bene: 900 g · 1,5 kg · 1 cucchiaino · 2 L', fmtQuantita({ g: 900 }) === '900 g' && fmtQuantita({ g: 1500 }) === '1,5 kg' && fmtQuantita({ cucchiaini: 1 }) === '1 cucchiaino' && fmtQuantita({ ml: 2000 }) === '2 L', [fmtQuantita({ g: 1500 }), fmtQuantita({ cucchiaini: 1 }), fmtQuantita({ ml: 2000 })].join(' | '));
 log.insertAdjacentHTML('beforeend', `<pre>${rep.replace(/</g, '&lt;')}</pre>`);
 
 document.getElementById('esito').innerHTML = `<b class="${ko ? 'ko' : 'ok'}">${ok} superati, ${ko} falliti</b>`;

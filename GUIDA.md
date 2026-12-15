@@ -174,12 +174,12 @@ LifeOS **non** ti dà una dieta, calorie o consigli: segna solo il **tuo** piano
 Il piano del nutrizionista è **già nell'app**: al primo avvio lo trovi in **Dieta**, su ogni dispositivo, senza caricare niente. Ogni giorno della settimana ha i suoi pasti.
 
 - **Dieta nuova**: mandala a Claude, che la inserisce nell'app. Al primo avvio dopo l'aggiornamento sostituisce quella vecchia; i giorni già segnati restano contati sul piano di allora.
-- **Piccola modifica tua**: **Dieta › Il tuo piano › Modifica**. Resta finché non arriva una dieta nuova.
-- **Eliminato per sbaglio?** **Dieta › Rimetti il mio piano**.
+- **Piccola modifica tua**: **Impostazioni › Piano dieta › Modifica**. Resta finché non arriva una dieta nuova.
+- **Eliminato per sbaglio?** **Impostazioni › Piano dieta › Rimetti il mio piano** (il tasto compare anche in Dieta).
 
 ### Caricare un piano a mano
 
-1. **Dieta** › **Incolla il piano** (oppure **Da file**).
+1. **Impostazioni › Piano dieta** › **Sostituisci da file**; se non c'è nessun piano, **Incolla il piano** o **Da file**.
 2. Incolla il testo della dieta, oppure scrivilo così:
 
    ```
@@ -212,8 +212,17 @@ Un piano caricato a mano resta sul dispositivo dove l'hai caricato e finisce nel
 - Se il pasto ha alternative, scegli **A** o **B** prima di segnarlo.
 - **Acqua**: +250 ml, +500 ml, +1 L (o −250 per correggere). Tocca il numero dei litri per scrivere il totale a mano. La barra mostra quanto manca all'obiettivo del piano.
 - **Fuori piano**: quello che hai mangiato in più.
-- Puoi segnare anche i giorni passati con le frecce in alto o toccando un giorno della settimana.
+- **In alto c'è la settimana, da lunedì a domenica.** Tocca un giorno passato per segnarlo, un giorno futuro per vedere cosa mangerai (solo da consultare: lo segni quel giorno). Le frecce cambiano settimana.
 - In **Oggi** trovi un riquadro Dieta con i pasti fatti e i tasti rapidi dell'acqua.
+
+### Lista della spesa
+
+In fondo a **Dieta** c'è la lista della spesa della settimana: LifeOS somma gli alimenti del piano da lunedì a domenica (es. banane 900 g, 6 volte).
+
+- Tocca la spunta **verde ✓** se ce l'hai in casa, la **rossa ✗** se va comprato. Toccala di nuovo per toglierla.
+- **Invia cosa comprare**: manda l'elenco di quello segnato in rosso (o, se non hai segnato niente in rosso, di tutto quello che non è verde) in Note, WhatsApp o dove vuoi.
+- **Azzera le spunte** quando ricominci la settimana.
+- Le quantità sono quelle del piano: pesi a crudo, parte edibile.
 
 ---
 

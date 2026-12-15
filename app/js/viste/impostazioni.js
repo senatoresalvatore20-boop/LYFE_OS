@@ -1,4 +1,4 @@
-// Impostazioni: aggiornamento, backup, scheda, settimana tipo, incrementi, guida, dati.
+// Impostazioni: aggiornamento, backup, scheda, piano dieta, settimana tipo, incrementi, guida, dati.
 
 import {
   S, impostazioni, salvaImpostazioni, schedaAttiva, salvaScheda, eliminaScheda,
@@ -11,6 +11,7 @@ import { esportaBackup, leggiBackup, anteprima, leggiScheda } from '../backup.js
 import { attivaDemo, esciDemo } from '../demo.js';
 import { VERSIONE } from '../versione.js';
 import { GUIDA_COMANDO } from '../guida.js';
+import { cardPiano, azionePiano, fileDieta } from './dieta.js';
 
 export const titolo = 'Impostazioni';
 
@@ -85,6 +86,8 @@ export async function mostra(el, app, params = {}) {
       </details>` : ''}
     </div>
 
+    ${cardPiano()}
+
     <div class="card">
       <div class="card-titolo">Settimana tipo</div>
       ${GIORNI.map((g, i) => `<div class="lista-riga"><span>${g}</span><select data-giorno="${i}" style="width:170px">
@@ -126,12 +129,13 @@ export async function mostra(el, app, params = {}) {
     </div>
     <p class="nota centro" style="margin-top:10px">LifeOS ${VERSIONE} · i dati restano su questo dispositivo</p>`;
 
-  if (params.sezione === 'comando') setTimeout(() => el.querySelector('#sez-comando')?.scrollIntoView({ block: 'start' }), 50);
+  if (params.sezione) setTimeout(() => el.querySelector(`#sez-${params.sezione}`)?.scrollIntoView({ block: 'start' }), 50);
 
   el.onclick = async e => {
     const b = e.target.closest('[data-az]');
     if (!b) return;
     const az = b.dataset.az;
+    if (await azionePiano(app, el, az)) return;
     if (az === 'aggiorna') {
       b.disabled = true;
       b.innerHTML = `${ICONE.aggiorna} Controllo…`;
@@ -191,6 +195,7 @@ export async function mostra(el, app, params = {}) {
 
   el.onchange = async e => {
     const t = e.target;
+    if (t.id === 'file-dieta') { await fileDieta(app, t); return; }
     if (t.id === 'data-inizio' && sch) {
       if (!isoValida(t.value)) return;
       const d = new Date(t.value + 'T12:00:00');

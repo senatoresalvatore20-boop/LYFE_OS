@@ -13,6 +13,7 @@
   --acc-scuro: #1A0A03;
   --acc-bg: rgba(255, 90, 31, 0.14);
   --rosso: #FF453A;
+  --verde: #30D158;
   --r: 16px;
   --tab-h: 56px;
   --sx: max(14px, env(safe-area-inset-left));
@@ -288,6 +289,25 @@ button.giorno:disabled { opacity: 0.45; }
 .acqua-btn .btn { padding: 0 4px; font-size: 14.5px; white-space: nowrap; }
 .acqua-tot { border: 0; background: none; padding: 0; color: var(--txt); text-align: left; }
 .acqua-tot .enorme { display: inline; }
+.sett-dieta { margin-bottom: 12px; }
+.sett-dieta .giorno.sel { box-shadow: inset 0 0 0 1.5px var(--acc); }
+.sett-dieta .giorno.oggi-g .g-nome { color: var(--acc); }
+.giorno-titolo { font-size: 19px; font-weight: 750; letter-spacing: -0.01em; margin: 0 2px 10px; }
+.spesa-riga { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--linea); }
+.spesa-riga:last-of-type { border-bottom: 0; }
+.spesa-nome { font-weight: 650; font-size: 15px; }
+.spesa-si .spesa-nome { color: var(--txt3); text-decoration: line-through; }
+.spesa-no .spesa-nome { color: var(--rosso); }
+.spunta-si, .spunta-no {
+  flex: none; width: 42px; height: 42px; border-radius: 21px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.6px solid var(--linea); background: transparent; color: var(--txt3);
+}
+.spunta-si svg, .spunta-no svg { width: 19px; height: 19px; stroke-width: 2.6; }
+.spunta-si.on { background: var(--verde); border-color: var(--verde); color: #04210C; }
+.spunta-no.on { background: var(--rosso); border-color: var(--rosso); color: #2A0503; }
+.ok-verde { color: var(--verde); }
+.no-rosso { color: var(--rosso); }
 textarea.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; line-height: 1.45; min-height: 260px; }
 
 /* ---------- Palestra ---------- */
@@ -511,7 +531,8 @@ pre.codice { display: block; padding: 10px 12px; white-space: pre-wrap; -webkit-
 /* ---------- Mouse: risposta al passaggio ---------- */
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled), .chip:hover, .scala button:hover, .stati button:hover,
-  .stepper button:hover, .btn-ok:hover, .rir-reale button:hover, .timer-btn:hover, button.giorno:hover:not(:disabled) { filter: brightness(1.22); }
+  .stepper button:hover, .btn-ok:hover, .rir-reale button:hover, .timer-btn:hover, button.giorno:hover:not(:disabled),
+  .spunta-si:hover, .spunta-no:hover { filter: brightness(1.22); }
   .seg button:not(.on):hover { color: var(--txt); }
   .btn-icona:hover, .tab:hover:not(.attiva) { background: var(--card); color: var(--txt); }
   .btn-link:hover { text-decoration: underline; }

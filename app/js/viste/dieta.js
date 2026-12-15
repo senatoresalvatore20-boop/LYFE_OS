@@ -1,4 +1,5 @@
-// Dieta: pasti del tuo piano (fatto / modificato / saltato), acqua, fuori piano, settimana, piano.
+// Dieta: settimana in alto (anche i giorni futuri, da consultare), acqua, pasti del piano
+// (fatto / modificato / saltato), fuori piano, lista della spesa. Il piano si gestisce in Impostazioni.
 
 import {
   oggiISO, addGiorni, lunediDi, fmtLungo, fmtGMA, fmtNum, parseNum, diffGiorni,
@@ -7,8 +8,10 @@ import {
 import {
   pianoDieta, salvaPianoDieta, eliminaPianoDieta, leggiPiano, dietaInTesto,
   giornoDieta, segnaPasto, notaPasto, sceglieOpzione, aggiungiAcqua, impostaAcqua, salvaExtra,
-  fmtLitri, etichettaOpzione, STATI, caricaDietaInclusa,
+  fmtLitri, etichettaOpzione, STATI, caricaDietaInclusa, pianoAttivoIl, pastiPrevisti,
+  listaSpesa, fmtQuantita, statoSpesa, segnaSpesa, azzeraSpesa,
 } from '../dieta.js';
+import { giorno } from '../store.js';
 import { inDemo } from '../db.js';
 
 export const titolo = 'Dieta';
@@ -66,18 +69,29 @@ function cardAcqua(gd) {
   </div>`;
 }
 
-function cardPasto(p) {
+function cardPasto(p, sola = false) {
   const s = p.reg?.s || null;
   const oi = p.reg?.o ?? 0;
   const opz = p.opzioni[oi] || p.opzioni[0];
   const pill = s ? `<span class="pill ${s === 'no' ? '' : 'acc'}">${STATI[s].nome}${s === 'ok' ? ' ✓' : ''}</span>` : '';
+  const lista = voci => `<ul class="voci">${voci.map(v => `<li>${esc(v)}</li>`).join('')}</ul>`;
+  if (sola) {
+    // solo da consultare (giorni futuri o prima dell'inizio del piano)
+    return `<div class="card pasto">
+      <div class="flex1"><div class="pasto-nome">${esc(p.nome)}</div>${p.ora ? `<div class="ter piccolo">${esc(p.ora)}</div>` : ''}</div>
+      ${p.opzioni.length > 1
+        ? p.opzioni.map((o, i) => `<div class="ter piccolo" style="margin-top:8px;font-weight:650">${etichettaOpzione(i)}</div>${lista(o.voci)}`).join('')
+        : lista(opz.voci)}
+      ${p.note ? `<p class="nota" style="margin-top:6px">${esc(p.note)}</p>` : ''}
+    </div>`;
+  }
   return `<div class="card pasto ${s ? 'segnato-' + s : ''}" data-pasto="${esc(p.id)}">
     <div class="riga-sp">
       <div class="flex1"><div class="pasto-nome">${esc(p.nome)}</div>${p.ora ? `<div class="ter piccolo">${esc(p.ora)}</div>` : ''}</div>
       ${pill}
     </div>
     ${p.opzioni.length > 1 ? `<div class="seg seg-piccolo" style="margin-top:10px">${p.opzioni.map((o, i) => `<button data-az="opz" data-id="${esc(p.id)}" data-i="${i}" class="${i === oi ? 'on' : ''}">${etichettaOpzione(i).replace('Opzione ', '')}</button>`).join('')}</div>` : ''}
-    ${opz.voci.length ? `<ul class="voci">${opz.voci.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : p.fuoriPiano ? '<p class="ter piccolo" style="margin-top:6px">Pasto non più nel piano attuale.</p>' : ''}
+    ${opz.voci.length ? lista(opz.voci) : p.fuoriPiano ? '<p class="ter piccolo" style="margin-top:6px">Pasto non più nel piano attuale.</p>' : ''}
     ${p.note ? `<p class="nota" style="margin-top:6px">${esc(p.note)}</p>` : ''}
     <div class="stati">
       <button class="ok-s ${s === 'ok' ? 'on' : ''}" data-az="stato" data-id="${esc(p.id)}" data-s="ok" aria-pressed="${s === 'ok'}">${ICONE.ok}Fatto</button>
@@ -88,29 +102,74 @@ function cardPasto(p) {
   </div>`;
 }
 
-function cardSettimana(d) {
+/** In alto: la settimana da lunedì a domenica, anche i giorni futuri (per vedere cosa mangiare). */
+function stripSettimana(d) {
   const lun = lunediDi(d);
+  const dom = addGiorni(lun, 6);
   const oggi = oggiISO();
   const celle = [];
   for (let i = 0; i < 7; i++) {
     const g = addGiorni(lun, i);
-    const gd = giornoDieta(g);
     const futuro = g > oggi;
-    const completo = gd.tot > 0 && gd.ok + gd.mod >= gd.tot;
-    const acquaOk = gd.obiettivo && gd.acqua >= gd.obiettivo;
-    celle.push(`<button class="giorno ${g === d ? 'oggi' : ''} ${completo ? 'fatto' : ''}" data-az="sel-giorno" data-d="${g}" ${futuro ? 'disabled' : ''}>
-      <div class="g-nome">${GIORNI_BREVI[i]}</div>
+    const gd = futuro ? null : giornoDieta(g);
+    const completo = gd && gd.tot > 0 && gd.ok + gd.mod >= gd.tot;
+    const acquaOk = gd?.obiettivo && gd.acqua >= gd.obiettivo;
+    celle.push(`<button class="giorno ${g === d ? 'sel' : ''} ${g === oggi ? 'oggi-g' : ''} ${completo ? 'fatto' : ''}" data-az="sel-giorno" data-d="${g}" aria-pressed="${g === d}">
+      <div class="g-nome">${g === oggi ? 'Oggi' : GIORNI_BREVI[i]}</div>
       <div class="g-num">${Number(g.slice(8))}</div>
-      <div class="g-att">${futuro || !gd.tot ? '—' : `${gd.ok + gd.mod}/${gd.tot}`}</div>
+      <div class="g-att">${gd?.tot ? `${gd.ok + gd.mod}/${gd.tot}` : '&nbsp;'}</div>
       <div class="g-segno">${acquaOk ? ICONE.acqua : completo ? ICONE.ok : ''}</div>
     </button>`);
   }
-  return `<div class="card"><div class="card-titolo">Settimana <span class="ter">pasti fatti · goccia = acqua ok</span></div><div class="settimana">${celle.join('')}</div></div>`;
+  const mese = (iso, conMese) => `${Number(iso.slice(8))}${conMese ? ' ' + fmtLungo(iso).split(' ').slice(2, 3).join('') : ''}`;
+  return `<div class="data-nav">
+      <button class="btn-icona" data-az="settimana" data-delta="-7" aria-label="Settimana prima">${ICONE.sx}</button>
+      <div class="titolo-data">${mese(lun, lun.slice(5, 7) !== dom.slice(5, 7))} – ${mese(dom, true)}</div>
+      <button class="btn-icona" data-az="settimana" data-delta="7" aria-label="Settimana dopo">${ICONE.dx}</button>
+    </div>
+    <div class="settimana sett-dieta">${celle.join('')}</div>`;
 }
 
-function cardPiano(piano, gd) {
+function cardSpesa(piano) {
+  const voci = listaSpesa(piano);
+  const st = statoSpesa();
+  const nNo = voci.filter(v => st[v.chiave] === 'no').length;
+  const nSi = voci.filter(v => st[v.chiave] === 'si').length;
+  const alternative = piano.schemi.some(s => s.pasti.some(p => p.opzioni.length > 1));
+  const righe = voci.map(v => {
+    const s = st[v.chiave] || '';
+    return `<div class="spesa-riga ${s ? 'spesa-' + s : ''}">
+      <div class="flex1"><div class="spesa-nome">${esc(v.nome)}</div><div class="ter piccolo">${[fmtQuantita(v.q), `${v.volte} ${v.volte === 1 ? 'volta' : 'volte'}`].filter(Boolean).join(' · ')}</div></div>
+      <button class="spunta-si ${s === 'si' ? 'on' : ''}" data-az="spesa" data-k="${esc(v.chiave)}" data-v="si" aria-pressed="${s === 'si'}" aria-label="${esc(v.nome)}: ce l'ho">${ICONE.ok}</button>
+      <button class="spunta-no ${s === 'no' ? 'on' : ''}" data-az="spesa" data-k="${esc(v.chiave)}" data-v="no" aria-pressed="${s === 'no'}" aria-label="${esc(v.nome)}: da comprare">${ICONE.x}</button>
+    </div>`;
+  }).join('');
+  return `<div class="card">
+    <div class="card-titolo">Lista della spesa <span class="ter">settimana intera</span></div>
+    <p class="sec piccolo"><b class="ok-verde">✓</b> ce l'ho · <b class="no-rosso">✗</b> da comprare${nNo || nSi ? ` · <span class="ter">${nNo} da comprare, ${nSi} in casa, ${voci.length - nNo - nSi} da controllare</span>` : ''}</p>
+    <div class="spazio-s"></div>
+    ${righe || '<p class="ter piccolo">Il piano non ha alimenti da sommare.</p>'}
+    <div class="spazio"></div>
+    <div class="gruppo-btn">
+      <button class="btn btn-piccolo" data-az="copia-spesa">${ICONE.condividi} ${nNo ? 'Invia cosa comprare' : 'Invia la lista'}</button>
+      <button class="btn btn-piccolo" data-az="azzera-spesa" ${nNo || nSi ? '' : 'disabled'}>Azzera le spunte</button>
+    </div>
+    ${piano.note?.length ? `<p class="nota" style="margin-top:10px">${piano.note.map(esc).join('<br>')}</p>` : ''}
+    <p class="nota" style="margin-top:6px">Somma lunedì → domenica${alternative ? ', con la prima opzione di ogni pasto' : ''}. Il piano si modifica in <button class="btn-link" style="min-height:0;padding:0;font-size:inherit" data-az="vai-impostazioni">Impostazioni › Piano dieta</button>.</p>
+  </div>`;
+}
+
+function testoSpesa(piano) {
+  const voci = listaSpesa(piano);
+  const st = statoSpesa();
+  const daComprare = voci.some(v => st[v.chiave] === 'no') ? voci.filter(v => st[v.chiave] === 'no') : voci.filter(v => st[v.chiave] !== 'si');
+  return `Lista della spesa\n${daComprare.map(v => `- ${v.nome}${Object.keys(v.q).length ? ' ' + fmtQuantita(v.q) : ''}`).join('\n')}`;
+}
+
+/** Gestione del piano: in Dieta solo se manca, sempre in Impostazioni › Piano dieta. */
+export function cardPiano(piano = pianoDieta()) {
   if (!piano) {
-    return `<div class="card avviso">
+    return `<div class="card avviso" id="sez-dieta">
       <div class="avviso-titolo">${ICONE.dieta} Carica il tuo piano</div>
       <p class="sec piccolo">Incolla il testo della tua dieta (quella del nutrizionista, o scritta da te): LifeOS crea i pasti da spuntare ogni giorno. L'acqua puoi segnarla anche senza piano.</p>
       <div class="spazio"></div>
@@ -124,19 +183,19 @@ function cardPiano(piano, gd) {
   }
   const nPasti = piano.schemi.map(s => s.pasti.length);
   const multi = piano.schemi.length > 1;
-  return `<div class="card">
-    <div class="card-titolo">Il tuo piano</div>
+  return `<div class="card" id="sez-dieta">
+    <div class="card-titolo">Piano dieta</div>
     <div style="font-weight:700">${esc(piano.nome || 'La mia dieta')}</div>
     <p class="sec piccolo">${multi ? `${piano.schemi.length} tipi di giornata · ` : ''}${Math.max(...nPasti)} pasti${piano.acquaObiettivoMl ? ` · acqua ${fmtLitri(piano.acquaObiettivoMl)}` : ''} · dal ${fmtGMA(piano.dataInizio)}</p>
-    ${multi && gd.schema ? `<p class="ter piccolo">Questo giorno: ${esc(gd.schema.nome)}</p>` : ''}
     ${piano.note?.length ? `<ul class="voci">${piano.note.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
     <div class="spazio"></div>
     <div class="gruppo-btn">
       <button class="btn" data-az="modifica-piano">${ICONE.matita} Modifica</button>
       <button class="btn" data-az="esporta-piano">${ICONE.condividi} Esporta</button>
     </div>
-    <div class="riga-sp" style="margin-top:4px">
+    <div class="riga-sp" style="margin-top:4px;flex-wrap:wrap">
       <button class="btn-link" data-az="importa-file">Sostituisci da file</button>
+      ${inDemo() ? '' : '<button class="btn-link" data-az="piano-incluso">Rimetti il mio piano</button>'}
       <button class="btn-link btn-pericolo" data-az="elimina-piano">Elimina piano</button>
     </div>
     <input type="file" id="file-dieta" accept=".txt,.json,text/plain,application/json" hidden>
@@ -210,38 +269,85 @@ function foglioAcqua(app, d, attuale) {
   setTimeout(() => el.querySelector('#acqua-l')?.focus(), 250);
 }
 
+// ---------- Gestione del piano (usata anche da Impostazioni) ----------
+/** Scelta di un file col piano (input #file-dieta). */
+export async function fileDieta(app, input) {
+  if (!input.files[0]) return;
+  try {
+    const testo = await input.files[0].text();
+    const { piano: p, avvisi } = leggiPiano(testo);
+    foglioPiano(app, p && testo.trim().startsWith('{') ? dietaInTesto(p) : testo, { nuovo: true });
+    if (!p) toast(avvisi[0] || 'File non letto', 4000);
+  } catch { toast('File non leggibile'); }
+  input.value = '';
+}
+
+/** Tocchi sui tasti del piano. Restituisce true se l'azione era del piano. */
+export async function azionePiano(app, root, az) {
+  if (az === 'piano-incluso') {
+    if (await caricaDietaInclusa({ forza: true })) { toast('Piano rimesso ✓'); app.ridisegna(); }
+    else toast('Piano non trovato: controlla la connessione e riprova');
+  } else if (az === 'nuovo-piano') {
+    foglioPiano(app, '', { nuovo: true });
+  } else if (az === 'modifica-piano') {
+    foglioPiano(app);
+  } else if (az === 'importa-file') {
+    root.querySelector('#file-dieta').click();
+  } else if (az === 'esporta-piano') {
+    await condividi('Piano dieta LifeOS', dietaInTesto(pianoDieta()), 'Piano copiato ✓');
+  } else if (az === 'elimina-piano') {
+    if (!confirm('Eliminare il piano dieta? I giorni già segnati restano nello storico e nei report.')) return true;
+    await eliminaPianoDieta();
+    toast('Piano eliminato');
+    app.ridisegna();
+  } else return false;
+  return true;
+}
+
+async function condividi(titolo, testo, ok) {
+  if (navigator.share) {
+    try { await navigator.share({ title: titolo, text: testo }); } catch { /* annullato */ }
+  } else {
+    try { await navigator.clipboard.writeText(testo); toast(ok); } catch { toast('Copia non riuscita'); }
+  }
+}
+
 // ---------- Vista ----------
 export async function mostra(el, app, params = {}) {
   const oggi = oggiISO();
-  if (params.data && params.data <= oggi) giornoSel = params.data === oggi ? null : params.data;
-  if (giornoSel && giornoSel > oggi) giornoSel = null;
+  if (params.data) giornoSel = params.data === oggi ? null : params.data;
   const d = giornoSel || oggi;
   const piano = pianoDieta();
+  const futuro = d > oggi;
+  // giorni futuri e giorni prima dell'inizio del piano: pasti solo da consultare
+  const prima = piano && !futuro && !pianoAttivoIl(piano, d) && !(giorno(d)?.dieta);
+  const sola = futuro || prima;
   const gd = giornoDieta(d);
-  const titoloData = fmtLungo(d) + (diffGiorni(d, oggi) === 1 ? ' (ieri)' : '');
+  const pasti = sola ? pastiPrevisti(d) : gd.pasti;
+  const dg = diffGiorni(oggi, d);
+  const quando = dg === 0 ? 'oggi' : dg === 1 ? 'domani' : dg === -1 ? 'ieri' : '';
+  const titoloData = fmtLungo(d);
 
   el.innerHTML = `
-    <div class="data-nav">
-      <button class="btn-icona" data-az="giorno" data-delta="-1" aria-label="Giorno prima">${ICONE.sx}</button>
-      <div class="titolo-data">${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))}</div>
-      <button class="btn-icona" data-az="giorno" data-delta="1" aria-label="Giorno dopo" ${d === oggi ? 'disabled style="opacity:.25"' : ''}>${ICONE.dx}</button>
-    </div>
-    ${d !== oggi ? `<div class="discreto">${ICONE.info}<span>Stai modificando un giorno passato.</span><button class="btn-link" data-az="torna-oggi">Torna a oggi</button></div>` : ''}
-    ${piano && gd.tot ? `<div class="riepilogo-dieta">
+    ${piano ? stripSettimana(d) : ''}
+    <div class="giorno-titolo">${esc(titoloData.charAt(0).toUpperCase() + titoloData.slice(1))}${quando ? ` <span class="ter">· ${quando}</span>` : ''}</div>
+    ${futuro ? `<div class="discreto">${ICONE.info}<span>Anteprima: i pasti previsti. Li segni quel giorno.</span><button class="btn-link" data-az="torna-oggi">Oggi</button></div>`
+      : prima ? `<div class="discreto">${ICONE.info}<span>Il piano parte dal ${fmtGMA(piano.dataInizio)}: questo giorno è solo da consultare.</span><button class="btn-link" data-az="torna-oggi">Oggi</button></div>`
+      : d !== oggi ? `<div class="discreto">${ICONE.info}<span>Stai modificando un giorno passato.</span><button class="btn-link" data-az="torna-oggi">Torna a oggi</button></div>` : ''}
+    ${piano && gd.tot && !sola ? `<div class="riepilogo-dieta">
       <div><b>${gd.ok + gd.mod}/${gd.tot}</b><span>pasti fatti</span></div>
       <div><b>${gd.mod}</b><span>${gd.mod === 1 ? 'modificato' : 'modificati'}</span></div>
       <div><b>${gd.no}</b><span>${gd.no === 1 ? 'saltato' : 'saltati'}</span></div>
       <div><b>${fmtLitri(gd.acqua)}</b><span>acqua</span></div>
     </div>` : ''}
     <div class="colonne">
-      ${cardAcqua(gd)}
-      ${gd.pasti.map(cardPasto).join('')}
-      ${piano || gd.extra ? `<div class="card">
+      ${futuro ? '' : cardAcqua(gd)}
+      ${pasti.map(p => cardPasto(p, sola)).join('')}
+      ${!futuro && (piano || gd.extra) ? `<div class="card">
         <div class="card-titolo">Fuori piano</div>
         <textarea id="extra" rows="2" placeholder="Cosa hai mangiato in più? es. 2 birre sabato sera">${esc(gd.extra)}</textarea>
       </div>` : ''}
-      ${piano ? cardSettimana(d) : ''}
-      ${cardPiano(piano, gd)}
+      ${piano ? cardSpesa(piano) : cardPiano(null)}
     </div>`;
 
   const trovaPasto = id => gd.pasti.find(p => p.id === id);
@@ -257,29 +363,33 @@ export async function mostra(el, app, params = {}) {
     const t = e.target;
     if (t.dataset.nota) { const p = trovaPasto(t.dataset.nota); if (p) await notaPasto(d, p, t.value); }
     else if (t.id === 'extra') await salvaExtra(d, t.value);
-    else if (t.id === 'file-dieta' && t.files[0]) {
-      try {
-        const testo = await t.files[0].text();
-        const { piano: p, avvisi } = leggiPiano(testo);
-        foglioPiano(app, p && testo.trim().startsWith('{') ? dietaInTesto(p) : testo, { nuovo: true });
-        if (!p) toast(avvisi[0] || 'File non letto', 4000);
-      } catch { toast('File non leggibile'); }
-      t.value = '';
-    }
+    else if (t.id === 'file-dieta') await fileDieta(app, t);
   };
 
   el.onclick = async e => {
     const b = e.target.closest('[data-az]');
     if (!b) return;
     const az = b.dataset.az;
-    if (az === 'giorno') {
+    if (await azionePiano(app, el, az)) return;
+    if (az === 'settimana') {
       const nuovo = addGiorni(d, Number(b.dataset.delta));
-      giornoSel = nuovo >= oggi ? null : nuovo;
+      giornoSel = nuovo === oggi ? null : nuovo;
       app.ridisegna();
     } else if (az === 'torna-oggi') {
       giornoSel = null; app.ridisegna();
     } else if (az === 'sel-giorno') {
       giornoSel = b.dataset.d === oggi ? null : b.dataset.d; app.ridisegna();
+    } else if (az === 'spesa') {
+      await segnaSpesa(b.dataset.k, b.dataset.v);
+      await app.ridisegna();
+    } else if (az === 'azzera-spesa') {
+      if (!confirm('Togliere tutte le spunte della lista della spesa?')) return;
+      await azzeraSpesa();
+      app.ridisegna();
+    } else if (az === 'copia-spesa') {
+      await condividi('Lista della spesa', testoSpesa(piano), 'Lista copiata ✓');
+    } else if (az === 'vai-impostazioni') {
+      app.vai('impostazioni', { sezione: 'dieta' });
     } else if (az === 'stato') {
       const p = trovaPasto(b.dataset.id);
       if (!p) return;
@@ -295,27 +405,6 @@ export async function mostra(el, app, params = {}) {
       app.ridisegna();
     } else if (az === 'acqua-scrivi') {
       foglioAcqua(app, d, gd.acqua);
-    } else if (az === 'piano-incluso') {
-      if (await caricaDietaInclusa({ forza: true })) { toast('Piano rimesso ✓'); app.ridisegna(); }
-      else toast('Piano non trovato: controlla la connessione e riprova');
-    } else if (az === 'nuovo-piano') {
-      foglioPiano(app, '', { nuovo: true });
-    } else if (az === 'modifica-piano') {
-      foglioPiano(app);
-    } else if (az === 'importa-file') {
-      el.querySelector('#file-dieta').click();
-    } else if (az === 'esporta-piano') {
-      const testo = dietaInTesto(piano);
-      if (navigator.share) {
-        try { await navigator.share({ title: 'Piano dieta LifeOS', text: testo }); } catch { /* annullato */ }
-      } else {
-        try { await navigator.clipboard.writeText(testo); toast('Piano copiato ✓'); } catch { toast('Copia non riuscita'); }
-      }
-    } else if (az === 'elimina-piano') {
-      if (!confirm('Eliminare il piano dieta? I giorni già segnati restano nello storico e nei report.')) return;
-      await eliminaPianoDieta();
-      toast('Piano eliminato');
-      app.ridisegna();
     }
   };
 }
