@@ -363,6 +363,98 @@ export async function salvaExtra(iso, testo) {
 
 export const fmtLitri = ml => fmtNum((ml || 0) / 1000, 2, { trim: true }) + ' L';
 
+/** I pasti del piano in quel giorno, anche nel futuro o prima dell'inizio: solo da consultare. */
+export function pastiPrevisti(iso) {
+  const piano = pianoDieta();
+  return (schemaDel(piano, iso)?.pasti || []).map(p => ({ ...p, reg: null }));
+}
+
+// ---------- Lista della spesa ----------
+// Somma gli alimenti di tutta la settimana del piano (lunedì → domenica, prima opzione di ogni pasto).
+const UNITA = {
+  g: 'g', gr: 'g', grammi: 'g', kg: 'kg', ml: 'ml', cl: 'cl', l: 'l', litri: 'l', litro: 'l',
+  cucchiaino: 'cucchiaini', cucchiaini: 'cucchiaini', cucchiaio: 'cucchiai', cucchiai: 'cucchiai',
+  fetta: 'fette', fette: 'fette', pz: 'pz', vasetto: 'vasetti', vasetti: 'vasetti',
+};
+const SINGOLARE = { cucchiaini: 'cucchiaino', cucchiai: 'cucchiaio', fette: 'fetta', vasetti: 'vasetto' };
+const numero = s => Number(String(s).replace(',', '.'));
+
+function leggiQuantita(testo) {
+  const p = testo.trim().replace(/^[-•*]\s*/, '');
+  let m = p.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([a-zà-ú]+)?((?:\s+e)?\s*½)?$/i);
+  if (m && (!m[3] || UNITA[m[3].toLowerCase()])) {
+    return { nome: m[1].trim(), q: numero(m[2]) + (m[4] ? 0.5 : 0), u: m[3] ? UNITA[m[3].toLowerCase()] : 'pz' };
+  }
+  m = p.match(/^(\d+(?:[.,]\d+)?)\s*([a-zà-ú]+)\s+(?:di\s+)?(.+)$/i);
+  if (m && UNITA[m[2].toLowerCase()]) return { nome: m[3].trim(), q: numero(m[1]), u: UNITA[m[2].toLowerCase()] };
+  return { nome: p, q: null, u: null };
+}
+
+/** "Toast: pancarrè 120 g, sottilette 30 g (nota)" → [{nome: 'pancarrè', q: 120, u: 'g'}, …] */
+export function vociSpesa(voce) {
+  const t = String(voce).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const i = t.indexOf(':');
+  let parti = [t];
+  if (i > 0) {
+    const sx = t.slice(0, i).trim(), dx = t.slice(i + 1).trim();
+    parti = /^\d+(?:[.,]\d+)?(?:\s*(?:e\s*)?½)?$/.test(dx) ? [`${sx} ${dx}`] : dx.split(/,\s*/);
+  }
+  return parti.map(leggiQuantita).filter(x => x.nome);
+}
+
+const chiaveSpesa = nome => nome.toLowerCase().replace(/\s+/g, ' ').trim();
+
+export function listaSpesa(piano = pianoDieta()) {
+  if (!piano?.schemi?.length) return [];
+  const mappa = new Map();
+  for (let g = 0; g < 7; g++) {
+    const id = piano.settimana?.[g];
+    const schema = piano.schemi.find(s => s.id === id) || piano.schemi[0];
+    for (const pasto of schema.pasti) {
+      for (const voce of pasto.opzioni[0]?.voci || []) {
+        for (const x of vociSpesa(voce)) {
+          const k = chiaveSpesa(x.nome);
+          if (!mappa.has(k)) mappa.set(k, { chiave: k, nome: x.nome.charAt(0).toUpperCase() + x.nome.slice(1), volte: 0, q: {} });
+          const r = mappa.get(k);
+          r.volte++;
+          if (x.q != null) {
+            let { q, u } = x;
+            if (u === 'kg') { q *= 1000; u = 'g'; }
+            if (u === 'l') { q *= 1000; u = 'ml'; }
+            if (u === 'cl') { q *= 10; u = 'ml'; }
+            r.q[u] = (r.q[u] || 0) + q;
+          }
+        }
+      }
+    }
+  }
+  return [...mappa.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+}
+
+export function fmtQuantita(q) {
+  const out = [];
+  for (const [u, v] of Object.entries(q)) {
+    if (u === 'g') out.push(v >= 1000 ? `${fmtNum(v / 1000, 2, { trim: true })} kg` : `${fmtNum(v, 0)} g`);
+    else if (u === 'ml') out.push(v >= 1000 ? `${fmtNum(v / 1000, 2, { trim: true })} L` : `${fmtNum(v, 0)} ml`);
+    else if (u === 'pz') out.push(`${fmtNum(v, 1, { trim: true })} pz`);
+    else out.push(`${fmtNum(v, 1, { trim: true })} ${v === 1 ? (SINGOLARE[u] || u) : u}`);
+  }
+  return out.join(' + ');
+}
+
+/** Spunte della spesa: 'si' = ce l'ho, 'no' = da comprare. */
+export function statoSpesa() {
+  return S.meta.spesa || {};
+}
+export async function segnaSpesa(chiave, valore) {
+  const st = { ...statoSpesa() };
+  if (st[chiave] === valore) delete st[chiave]; else st[chiave] = valore;
+  await setMeta('spesa', st);
+}
+export async function azzeraSpesa() {
+  await setMeta('spesa', {});
+}
+
 export function etichettaOpzione(i) { return 'Opzione ' + LETTERE[i]; }
 
 // ---------- Riepilogo di un periodo (per il report) ----------

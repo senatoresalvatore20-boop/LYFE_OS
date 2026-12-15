@@ -1,12 +1,12 @@
-// Oggi: seduta del giorno, check-in, peso, recupero, settimana, attività.
+// Oggi: seduta del giorno, check-in, peso, dieta e acqua, recupero.
 
 import { S, giorno, aggiornaGiorno, schedaAttiva, impostazioni } from '../store.js';
 import {
-  oggiISO, addGiorni, lunediDi, fmtLungo, fmtGM, fmtNum, parseNum, giorniFa, diffGiorni,
-  esc, ICONE, toast, debounce, GIORNI_BREVI, giornoSett,
+  oggiISO, addGiorni, fmtLungo, fmtGM, fmtNum, parseNum, giorniFa, diffGiorni,
+  esc, ICONE, toast, debounce, giornoSett,
 } from '../util.js';
 import { ATTIVITA, settimanaDi, durata, infoSettimana, attivitaPrevista, prossimaSeduta, sedutaDef } from '../scheda.js';
-import { conteggioSerie, serieOk } from '../progressione.js';
+import { conteggioSerie } from '../progressione.js';
 import { autoregolazione, MESSAGGI_AVVISO, baseline, campo, mediaMobile } from '../calcoli.js';
 import { esportaBackup } from '../backup.js';
 import { incollaDaSalute } from './salute.js';
@@ -22,17 +22,6 @@ const VOCI_CHECKIN = [
   { k: 'stress', nome: 'Stress', basso: 'basso', alto: 'alto' },
   { k: 'dolori', nome: 'Dolori', basso: 'nessuno', alto: 'forti' },
 ];
-
-const SPUNTE = [
-  { k: 'kick', nome: 'Kick' },
-  { k: 'sparring', nome: 'Sparring' },
-  { k: 'mobilita', nome: 'Mobilità' },
-  { k: 'corsa', nome: 'Corsa' },
-];
-
-function sedutaPesiDel(iso) {
-  return S.sedute.filter(s => s.data === iso && Object.values(s.esercizi || {}).some(v => serieOk(v).length));
-}
 
 function ultimoPeso(primaDi) {
   const date = [...S.giorni.keys()].filter(d => d <= primaDi).sort().reverse();
@@ -170,41 +159,6 @@ function cardRecupero(d) {
   </div>`;
 }
 
-function cardAttivita(d) {
-  const a = giorno(d)?.attivita || {};
-  return `<div class="card">
-    <div class="card-titolo">Fatto oggi</div>
-    <div class="chips">
-      ${SPUNTE.map(s => `<button class="chip ${a[s.k] ? 'on' : ''}" data-az="spunta" data-k="${s.k}" aria-pressed="${!!a[s.k]}">${a[s.k] ? ICONE.ok : ''}${s.nome}</button>`).join('')}
-    </div>
-  </div>`;
-}
-
-function cardSettimana(d) {
-  const imp = impostazioni();
-  const lun = lunediDi(d);
-  const oggi = oggiISO();
-  const celle = [];
-  for (let i = 0; i < 7; i++) {
-    const g = addGiorni(lun, i);
-    const att = attivitaPrevista(imp, g);
-    const at = giorno(g)?.attivita || {};
-    let fatto = false;
-    if (att === 'A' || att === 'B') fatto = sedutaPesiDel(g).length > 0;
-    else if (att === 'kick') fatto = !!at.kick;
-    else if (att === 'sparring') fatto = !!at.sparring;
-    else if (att === 'corsa') fatto = !!at.corsa;
-    const extra = att === 'riposo' && (at.kick || at.sparring || sedutaPesiDel(g).length);
-    celle.push(`<div class="giorno ${g === oggi ? 'oggi' : ''} ${fatto ? 'fatto' : ''} ${att === 'riposo' ? 'riposo' : ''}">
-      <div class="g-nome">${GIORNI_BREVI[i]}</div>
-      <div class="g-num">${Number(g.slice(8))}</div>
-      <div class="g-att">${esc(ATTIVITA[att]?.breve || att)}</div>
-      <div class="g-segno">${fatto || extra ? ICONE.ok : ''}</div>
-    </div>`);
-  }
-  return `<div class="card"><div class="card-titolo">Settimana</div><div class="settimana">${celle.join('')}</div></div>`;
-}
-
 function avvisi(d) {
   const out = [];
   const oggi = oggiISO();
@@ -255,8 +209,6 @@ export async function mostra(el, app) {
       ${cardPeso(d)}
       ${cardDietaOggi(d)}
       ${cardRecupero(d)}
-      ${cardAttivita(d)}
-      ${cardSettimana(d)}
     </div>`;
 
   const salvaCampo = debounce(async (k, v) => {
@@ -289,11 +241,6 @@ export async function mostra(el, app) {
       if (v == null || v < 30 || v > 250) { toast('Scrivi un peso valido (es. 89,6)'); return; }
       await aggiornaGiorno(d, { peso: Math.round(v * 10) / 10 });
       toast(`Peso salvato: ${fmtNum(v, 1)} kg`);
-      await app.ridisegna();
-    } else if (az === 'spunta') {
-      const k = b.dataset.k;
-      const att = giorno(d)?.attivita?.[k];
-      await aggiornaGiorno(d, { attivita: { [k]: att ? null : true } });
       await app.ridisegna();
     } else if (az === 'giorno') {
       const nuovo = addGiorni(d, Number(b.dataset.delta));

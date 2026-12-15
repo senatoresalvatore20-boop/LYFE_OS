@@ -60,7 +60,17 @@ function contaAllenamenti(sch, imp, da, a) {
   }
   c.sedute = S.sedute.filter(s => s.data >= da && s.data <= a && Object.values(s.esercizi || {}).some(v => serieOk(v).length));
   for (const sed of c.sedute) { const k = conteggioSerie(sed); c.serieF += k.fatte; c.serieP += k.previste; }
+  c.segnate = c.kick + c.spar + c.mob + c.corsa > 0;
   return c;
+}
+
+/** Kick e sparring: segnati a mano (vecchi dati) oppure, se non segnati, dal programma della settimana. */
+function rigaAltriAllenamenti(c, maiuscole) {
+  const K = maiuscole ? 'Kick: ' : 'kick ', Sp = maiuscole ? 'Sparring: ' : 'sparring ';
+  if (!c.segnate) return `${K}${c.kickPrev} · ${Sp}${c.sparPrev} (da programma)`;
+  let r = `${K}${c.kick}/${c.kickPrev} · ${Sp}${c.spar}/${c.sparPrev} · ${maiuscole ? 'Mobilità: ' : 'mobilità '}${c.mob}${maiuscole ? '/' + c.giorni : ''}`;
+  if (c.corsa) r += ` · ${maiuscole ? 'Corsa: ' : 'corsa '}${c.corsa}`;
+  return r;
 }
 
 function sezioneRiepilogo(sch, imp, da, a, nPeriodo) {
@@ -74,8 +84,7 @@ function sezioneRiepilogo(sch, imp, da, a, nPeriodo) {
   } else righe.push('Peso: nessuna pesata nel periodo');
 
   const c = contaAllenamenti(sch, imp, da, a);
-  let r = `Allenamento: pesi ${c.sedute.length}/${c.pesiPrev} · kick ${c.kick}/${c.kickPrev} · sparring ${c.spar}/${c.sparPrev} · mobilità ${c.mob}`;
-  if (c.corsa) r += ` · corsa ${c.corsa}`;
+  let r = `Allenamento: pesi ${c.sedute.length}/${c.pesiPrev} · ${rigaAltriAllenamenti(c, false)}`;
   if (c.serieP) r += ` · serie ${c.serieF}/${c.serieP} (${perc(c.serieF, c.serieP)})`;
   righe.push(r);
 
@@ -132,9 +141,7 @@ function sezioneAllenamenti(sch, imp, da, a) {
   const righe = ['ALLENAMENTI'];
   const c = contaAllenamenti(sch, imp, da, a);
   const sedute = c.sedute;
-  let r = `Pesi: ${sedute.length}/${c.pesiPrev} sedute · Kick: ${c.kick}/${c.kickPrev} · Sparring: ${c.spar}/${c.sparPrev} · Mobilità: ${c.mob}/${c.giorni}`;
-  if (c.corsa) r += ` · Corsa: ${c.corsa}`;
-  righe.push(r);
+  righe.push(`Pesi: ${sedute.length}/${c.pesiPrev} sedute · ${rigaAltriAllenamenti(c, true)}`);
 
   let fatte = 0, previste = 0;
   for (const sed of sedute) {
