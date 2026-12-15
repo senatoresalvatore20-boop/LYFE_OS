@@ -4,7 +4,7 @@
 import { S, schedaAttiva, impostazioni, salvaImpostazioni, aggiornaGiorno, salvaSeduta, salvaCirconferenze } from './store.js';
 import { oggiISO, addGiorni, lunediDi, intervallo, uid, arrotonda } from './util.js';
 import { settimanaDi, attivitaPrevista, sedutaDef, prescrizione, durata } from './scheda.js';
-import { parseDietaTesto, salvaPianoDieta } from './dieta.js';
+import { parseDietaTesto, salvaPianoDieta, pianoDieta } from './dieta.js';
 import * as db from './db.js';
 
 // Piano dieta di esempio (solo per la demo)
@@ -76,7 +76,8 @@ export async function popolaDemoSeVuoto() {
 
   const { piano } = parseDietaTesto(DIETA_DEMO);
   const inizioDieta = addGiorni(oggi, -27);
-  await salvaPianoDieta({ ...piano, dataInizio: inizioDieta });
+  // se nella demo hai già caricato un piano (es. il tuo, per provarlo), non lo sostituisco
+  if (!pianoDieta()) await salvaPianoDieta({ ...piano, dataInizio: inizioDieta });
   const pastiDemo = piano.schemi[0].pasti;
 
   let peso = 82.4;
