@@ -1,7 +1,9 @@
 // Dieta: il TUO piano (scritto da te o dal nutrizionista) e il registro di ogni giorno.
 // LifeOS non suggerisce cibi né calorie: segna solo cosa era previsto e cosa hai fatto.
 //
-// Il piano sta nell'archivio del dispositivo (meta "pianoDieta"), mai nei file pubblicati.
+// Il piano sta nell'archivio del dispositivo (meta "pianoDieta").
+// Il piano incluso (data/dieta.txt) entra da solo al primo avvio e ogni volta che quel file
+// cambia; nel frattempo le modifiche fatte nell'app restano.
 // Registro del giorno, dentro il record "giorni":
 //   dieta: { pasti: { [idPasto]: { s: 'ok'|'mod'|'no', n: nome, o?: opzione, nota? } },
 //            tot: pasti previsti quel giorno, schema: id, acqua: ml, extra: testo }
@@ -35,6 +37,37 @@ export async function salvaPianoDieta(piano) {
 
 export async function eliminaPianoDieta() {
   await setMeta('pianoDieta', null);
+}
+
+// ---------- Piano incluso nell'app ----------
+export const DIETA_INCLUSA = 'data/dieta.txt';
+
+/** Impronta del testo: se il file incluso cambia, il piano si aggiorna una volta. */
+export function impronta(testo) {
+  let h = 5381;
+  const t = String(testo).replace(/\r\n?/g, '\n').trim();
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/**
+ * Carica il piano incluso se è nuovo per questo dispositivo.
+ * Restituisce true se il piano è stato messo (o aggiornato).
+ */
+export async function caricaDietaInclusa({ url = DIETA_INCLUSA, forza = false } = {}) {
+  let testo;
+  try {
+    const r = await fetch(url, { cache: 'no-cache' });
+    if (!r.ok) return false;
+    testo = await r.text();
+  } catch { return false; }
+  const id = impronta(testo);
+  if (S.meta.dietaInclusa === id && !forza) return false;
+  const { piano } = leggiPiano(testo);
+  if (!piano) return false;
+  await salvaPianoDieta({ ...piano, inclusa: id });
+  await setMeta('dietaInclusa', id);
+  return true;
 }
 
 export function slug(s) {
