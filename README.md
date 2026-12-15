@@ -5,24 +5,25 @@ App personale per allenamento, corpo, recupero e benessere, pensata per iPhone (
 È una **PWA**: una pagina web che si aggiunge alla schermata Home e funziona anche offline. Non ha account, server o database online: **i dati restano sul dispositivo** (IndexedDB) e si salvano con un backup JSON su iCloud Drive.
 
 - **Guida d'uso** (Home, Comando Rapido per Apple Salute, dieta, report della settimana, backup, aggiornamenti, limiti di iOS): [GUIDA.md](GUIDA.md)
-- **Tecnologia**: HTML, CSS e JavaScript senza librerie né build. Netlify pubblica la cartella `app/` così com'è.
+- **Indirizzo**: https://senatoresalvatore20-boop.github.io/LYFE_OS/
+- **Tecnologia**: HTML, CSS e JavaScript senza librerie né build. GitHub Pages pubblica la cartella `app/` così com'è.
 
 ## Cosa fa
 
 | Sezione | Contenuto |
 |---|---|
-| **Oggi** | seduta del giorno, check-in in 4 tocchi (energia, umore, stress, dolori), peso, recupero da Apple Salute, spunte (kick, sparring, mobilità, corsa), settimana, avvisi |
+| **Oggi** | seduta del giorno, check-in in 4 tocchi (energia, umore, stress, dolori), peso, dieta e acqua, recupero da Apple Salute, avvisi |
 | **Palestra** | scheda di 8 settimane con serie, RIR e recuperi per settimana; registrazione serie con "ultima volta" e doppia progressione; timer di recupero; riduzione −1/3; progressi (1RM stimato) e volume per gruppo muscolare |
-| **Dieta** | il proprio piano incollato come testo (pasti, alternative, giornate diverse); per ogni pasto fatto / modificato (con cosa) / saltato; acqua con obiettivo; fuori piano. Niente calorie né consigli |
+| **Dieta** | settimana lunedì–domenica in alto (giorni futuri da consultare); per ogni pasto fatto / modificato (con cosa) / saltato; acqua con obiettivo; fuori piano; lista della spesa della settimana con spunte ce l'ho / da comprare. Niente calorie né consigli |
 | **Corpo** | peso con media mobile a 7 giorni e variazione settimanale; circonferenze |
 | **Salute** | import dal Comando Rapido; sonno, HRV, FC a riposo, passi, walking pad, con grafici e confronto con la propria media a 28 giorni |
 | **Report** | report della settimana (lunedì–domenica) con riepilogo di peso, allenamento, dieta, acqua e recupero, più i dettagli; testo da copiare e incollare |
-| **Impostazioni** | aggiornamento, backup, scheda e data di inizio, settimana tipo, incrementi di carico, guida del Comando Rapido, dati demo |
+| **Impostazioni** | aggiornamento, backup, scheda e data di inizio, piano dieta, settimana tipo, incrementi di carico, guida del Comando Rapido, dati demo |
 
 ## Struttura
 
 ```
-app/                  ← l'unica cartella pubblicata (da Netlify)
+app/                  ← l'unica cartella pubblicata (da GitHub Pages)
   index.html
   manifest.json       ← nome, colori e icone per la schermata Home
   sw.js               ← service worker: offline e aggiornamenti
@@ -43,7 +44,8 @@ app/                  ← l'unica cartella pubblicata (da Netlify)
   icons/
 test/                 ← test della logica (non pubblicati)
 strumenti/            ← script per versione, icone e server locale
-netlify.toml          ← dice a Netlify di pubblicare solo app/
+.github/workflows/pages.yml  ← pubblica solo app/ su GitHub Pages a ogni push
+netlify.toml          ← vecchio sito Netlify (da togliere quando Netlify è staccato)
 ```
 
 Non finiscono mai su GitHub (vedi `.gitignore`):
@@ -88,27 +90,27 @@ Poi apri nel browser:
    git push
    ```
 
-5. Netlify vede il `push` e pubblica `app/` da solo in meno di un minuto (su app.netlify.com, **Deploys**, l'ultima riga diventa **Published**).
+5. GitHub vede il `push` e pubblica `app/` da solo in 1–2 minuti (su GitHub, scheda **Actions**: "Pubblica LifeOS" diventa verde).
 6. Sull'iPhone compare **"Nuova versione pronta" › Aggiorna**. I dati non vengono toccati.
 
 Se cambia il formato dei dati salvati, alza `SCHEMA_DATI` in `js/store.js` e aggiungi una funzione in `MIGRAZIONI`. La stessa migrazione viene applicata anche ai backup vecchi quando si importano.
 
-## Prima pubblicazione: GitHub + Netlify
+## Prima pubblicazione: GitHub Pages
 
-GitHub conserva il codice, Netlify lo pubblica a un indirizzo `https://NOME.netlify.app` da aprire su iPhone e iPad. Servono **Git per Windows** (già installato) e due account gratuiti. Non servono `gh` né Node.
+GitHub conserva il codice e lo pubblica a un indirizzo `https://NOMEUTENTE.github.io/NOME-REPOSITORY/` da aprire su iPhone, iPad e computer. Servono **Git per Windows** (già installato) e un account GitHub gratuito. Non servono `gh` né Node.
 
-### 1. Repository su GitHub (privato)
+### 1. Repository su GitHub
 
 1. Su https://github.com/new:
-   - **Repository name**: `LifeOS`;
-   - **Private** (con Netlify il repository può restare privato: il codice non lo vede nessuno);
+   - **Repository name**: `LYFE_OS`;
+   - **Public** (GitHub Pages gratuito pubblica solo da repository pubblici);
    - **non** aggiungere README, .gitignore o licenza;
    - **Create repository**.
 2. Invia il codice (PowerShell, nella cartella del progetto):
 
    ```powershell
    git status
-   git remote add origin https://github.com/NOMEUTENTE/LifeOS.git
+   git remote add origin https://github.com/NOMEUTENTE/LYFE_OS.git
    git push -u origin main
    ```
 
@@ -116,14 +118,12 @@ GitHub conserva il codice, Netlify lo pubblica a un indirizzo `https://NOME.netl
    - Se è il primo `push` del computer si apre una finestra di accesso: scegli **Sign in with your browser** e autorizza.
    - I commit sono firmati "LifeOS", senza la tua email.
 
-### 2. Sito su Netlify
+### 2. Accendere GitHub Pages
 
-1. Su https://app.netlify.com entra con **Sign up with GitHub** (o accedi, se hai già l'account).
-2. **Add new project** (o **Add new site**) › **Import an existing project** › **GitHub**.
-3. Autorizza Netlify su GitHub. Se chiede a quali repository dare accesso, scegli **Only select repositories** › `LifeOS`.
-4. Scegli `LifeOS`. Le impostazioni si compilano da sole grazie a `netlify.toml`: **Publish directory** `app`, **Build command** vuoto. Tocca **Deploy**.
-5. In meno di un minuto il sito è pubblicato. Per un indirizzo più facile: **Project configuration** (o **Site configuration**) › **Change project name** (o **Change site name**), es. `lifeos-mio`. Fallo **prima** di installare l'app sull'iPhone: i dati restano legati all'indirizzo.
-6. Apri l'indirizzo in **Safari** su iPhone e iPad e aggiungi l'app alla Home ([GUIDA.md](GUIDA.md), sezione 1).
+1. Sul repository: **Settings** › **Pages**.
+2. In **Build and deployment** › **Source** scegli **GitHub Actions**. Non serve altro: il file `.github/workflows/pages.yml` fa il resto.
+3. Dopo il primo `push` (scheda **Actions**, "Pubblica LifeOS" verde) l'app è all'indirizzo `https://NOMEUTENTE.github.io/LYFE_OS/`. Non rinominare più il repository: i dati restano legati all'indirizzo.
+4. Apri l'indirizzo in **Safari** su iPhone e iPad e aggiungi l'app alla Home ([GUIDA.md](GUIDA.md), sezione 1).
 
 Da qui in poi ogni `git push` ripubblica l'app da solo.
 

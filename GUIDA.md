@@ -8,7 +8,7 @@ Come installare LifeOS su iPhone e iPad, collegarlo ad Apple Salute con un Coman
 
 ### iPhone
 
-1. Apri **Safari** (deve essere Safari, non Chrome) e vai all'indirizzo dell'app su Netlify, per esempio `https://NOME-SCELTO.netlify.app`.
+1. Apri **Safari** (deve essere Safari, non Chrome) e vai all'indirizzo dell'app: **https://senatoresalvatore20-boop.github.io/LYFE_OS/**
 2. Tocca **Condividi** (il quadrato con la freccia in su) nella barra in basso.
 3. Scorri e tocca **Aggiungi alla schermata Home**.
 4. Lascia il nome "LifeOS" e tocca **Aggiungi**.
@@ -30,7 +30,8 @@ Apri lo stesso link in Chrome o Edge. Sullo schermo largo le sezioni sono nel me
 - Al primo avvio controlla **Impostazioni › App**: "Aperta dalla Home" deve dire **sì**.
 - Puoi provare l'app con **Impostazioni › Dati demo**. I dati di prova stanno in un archivio separato e si cancellano con "Esci e cancella".
 - **Non cambiare più l'indirizzo** dopo aver iniziato a usarla: i dati sono legati all'indirizzo. Se un giorno cambia, fai un backup prima e importalo nell'app al nuovo indirizzo.
-- Se vedi **"Questo è solo il file dell'app"**, hai aperto il file `index.html` dal computer: non devi installare niente, apri invece il link Netlify.
+- **Venivi dal vecchio link Netlify** (`lyfe-os.netlify.app`)? Su ogni dispositivo: apri l'app vecchia › **Impostazioni › Backup › Esporta**; apri il link nuovo, aggiungilo alla Home e fai **Impostazioni › Backup › Importa** con quel file; poi cancella l'icona vecchia.
+- Se vedi **"Questo è solo il file dell'app"**, hai aperto il file `index.html` dal computer: non devi installare niente, apri invece il link dell'app.
 
 ---
 

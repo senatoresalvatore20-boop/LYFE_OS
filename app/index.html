@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LifeOS">
   <meta name="format-detection" content="telephone=no">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="LifeOS: allenamento, corpo, recupero e benessere.">
   <title>LifeOS</title>
   <link rel="manifest" href="manifest.json">
@@ -28,8 +29,8 @@
         var titolo = file ? 'Questo è solo il file dell\'app' : 'LifeOS non si è avviato';
         var testo = file
           ? 'Aperto così, dal computer, non può partire. <b>Non devi installare niente.</b><br><br>' +
-            'LifeOS si apre dal suo <b>link Netlify</b> (tipo <b>https://nome.netlify.app</b>), ' +
-            'sia sul computer sia su iPhone e iPad.'
+            'LifeOS si apre dal suo link, sia sul computer sia su iPhone e iPad:<br>' +
+            '<a href="https://senatoresalvatore20-boop.github.io/LYFE_OS/"><b>senatoresalvatore20-boop.github.io/LYFE_OS</b></a>'
           : tipo === 'tempo'
             ? 'Ci sta mettendo troppo. Controlla la connessione e ricarica la pagina.'
             : 'Non è riuscito a caricare i suoi file. Controlla la connessione e ricarica la pagina.';
